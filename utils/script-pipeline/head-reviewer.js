@@ -44,7 +44,7 @@ Respond strictly with valid JSON.`;
 
     try {
       const response = await this.ai.generateText(prompt);
-      const res = JSON.parse(response.replace(/^```json/i, '').replace(/```$/, '').trim());
+      const res = this.ai.parseJsonResponse ? this.ai.parseJsonResponse(response) : JSON.parse(response.replace(/^```json/i, '').replace(/```$/, '').trim());
       const composite = res.scores?.compositeScore || 88;
       const isApproved = composite >= this.minApprovalScore && res.verdict !== 'REJECTED_REVISION_REQUIRED';
       return {

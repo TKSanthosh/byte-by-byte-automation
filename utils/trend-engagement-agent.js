@@ -8,7 +8,10 @@ class TrendEngagementAgent {
     this.logger = new Logger('TrendEngagementAgent');
     this.options = options;
     this.credentials = options.credentials || null;
-    this.aiTextService = options.aiTextService || new AITextService(options.credentials || {});
+    const unwrappedCreds = options.credentials?.getAllCredentials
+      ? options.credentials.getAllCredentials()
+      : (options.credentials?.credentials || options.credentials || {});
+    this.aiTextService = options.aiTextService || new AITextService(unwrappedCreds);
     // Cadence: 2-4 times per day (default 6 hours = 4 times/day)
     this.intervalHours = options.intervalHours || Number(process.env.OPTIMIZATION_INTERVAL_HOURS || 6);
     this.timer = null;

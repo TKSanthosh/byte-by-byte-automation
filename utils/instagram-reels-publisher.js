@@ -78,9 +78,23 @@ class InstagramReelsPublisher {
       const pageTitle = await page.title().catch(() => 'Instagram');
       console.log(`   🌐 Connected: ${pageUrl} ("${pageTitle}")`);
 
-      // Verify login state
-      if (pageUrl.includes('/accounts/login')) {
-        throw new Error('Instagram session ID has expired. Please update INSTAGRAM_SESSION_ID secret.');
+      // Verify authenticated session (modern Instagram serves logged-out homepage at instagram.com/# instead of redirecting)
+      const currentCookies = await context.cookies();
+      const hasSessionCookie = currentCookies.some(c => c.name === 'sessionid' && Boolean(c.value));
+      const isLoggedOutUI = await page.evaluate(() => {
+        const hasNewPostIcon = Boolean(document.querySelector('svg[aria-label="New post"]'));
+        if (hasNewPostIcon) return false;
+        const bodyText = (document.body?.innerText || '').toLowerCase();
+        return (
+          Boolean(document.querySelector('input[name="username"], input[name="password"]')) ||
+          bodyText.includes('log into instagram') ||
+          bodyText.includes('create new account') ||
+          bodyText.includes('get started on instagram')
+        );
+      });
+
+      if (pageUrl.includes('/accounts/login') || pageUrl.includes('/accounts/emailsignup') || (!hasSessionCookie && isLoggedOutUI) || isLoggedOutUI) {
+        throw new Error('Instagram session ID has expired or been logged out by Instagram. Please refresh the INSTAGRAM_SESSION_ID secret from an active logged-in browser.');
       }
 
       // Dismiss any popups ("Turn on Notifications", "Save Login Info", Cookie Consent)
@@ -135,11 +149,11 @@ class InstagramReelsPublisher {
       // If menu was not opened by dispatch, try direct Playwright click
       if (!menuOpened) {
         try {
-          const createLocator = page.locator('a[role="link"]:has(svg[aria-label="New post"]), a:has-text("Create"), svg[aria-label="New post"]').first();
+          const createLocator = page.locator('a[role="link"]:has(svg[aria-label="New post"]), a:not([href*="emailsignup"]):has-text("Create"), svg[aria-label="New post"]').first();
           if (await createLocator.isVisible({ timeout: 3000 }).catch(() => false)) {
             await createLocator.click();
             await page.waitForTimeout(2000);
-            const postLocator = page.locator('span:has-text("Post"), a:has-text("Post")').first();
+            const postLocator = page.locator('span:has-text("Post"), a:not([href*="emailsignup"]):has-text("Post")').first();
             if (await postLocator.isVisible({ timeout: 3000 }).catch(() => false)) {
               await postLocator.click();
               await page.waitForTimeout(2000);

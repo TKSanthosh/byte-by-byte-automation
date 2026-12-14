@@ -465,21 +465,7 @@ Pick an entirely fresh, exciting, unaddressed Computer Science concept!`;
   }
 
   parseAIJsonResponse(response) {
-    const text = String(response || '').trim();
-    const withoutFences = text
-      .replace(/^```(?:json)?\s*/i, '')
-      .replace(/```$/i, '')
-      .trim();
-
-    try {
-      return JSON.parse(withoutFences);
-    } catch (error) {
-      const match = withoutFences.match(/\{[\s\S]*\}/);
-      if (!match) {
-        throw error;
-      }
-      return JSON.parse(match[0]);
-    }
+    return this.aiTextService.parseJsonResponse(response);
   }
 
   normalizeContentType(contentType, topic) {

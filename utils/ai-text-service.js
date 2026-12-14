@@ -9,14 +9,12 @@ const GEMINI_MODELS = [
 const GEMINI_DEFAULT_MODEL = process.env.GEMINI_MODEL || GEMINI_MODELS[0];
 
 const OPENROUTER_FREE_MODELS = [
-  'liquid/lfm-3-1.7b:free',
-  'inclusionai/ling-3.2-flash:free',
-  'baidu/ernie-5.5-flash-preview:free',
-  'particle-ai/particle-1:free',
-  'recursive/flint-v1.0:free',
-  'nvidia/nemotron-3.5-lightning:free',
   'google/gemma-4-31b-it:free',
-  'google/gemma-4-26b-a4b-it:free'
+  'google/gemma-4-26b-a4b-it:free',
+  'nvidia/nemotron-3.5-super-vl:free',
+  'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+  'z-ai/glm-5.3:free',
+  'recursive/flint-v1.1:free'
 ];
 
 const PROVIDERS = {
@@ -109,7 +107,7 @@ class AITextService {
   }
 
   _initOpenAICompatible(preset, apiKey, model) {
-    const options = { apiKey, baseURL: preset.baseURL };
+    const options = { apiKey, baseURL: preset.baseURL, timeout: 30000, maxRetries: 1 };
     if (preset.name === 'OpenRouter') {
       options.defaultHeaders = {
         'HTTP-Referer': 'https://github.com/TKSanthosh/youtube-automation-agent',
@@ -173,7 +171,7 @@ class AITextService {
             model: candidateModel,
             messages: [{ role: 'user', content: prompt }],
             temperature,
-            max_tokens: maxTokens,
+            max_tokens: Math.max(maxTokens, 3500),
           });
           return this._extractContent(response);
         } catch (err) {
@@ -260,9 +258,44 @@ class AITextService {
     return content;
   }
 
+  parseJsonResponse(response) {
+    const text = String(response || '').trim();
+    if (!text) {
+      throw new Error('Empty JSON response');
+    }
+    const withoutFences = text
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/```(?:\s*)$/i, '')
+      .trim();
+
+    try {
+      return JSON.parse(withoutFences);
+    } catch (firstErr) {
+      const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fenceMatch && fenceMatch[1]) {
+        try {
+          return JSON.parse(fenceMatch[1].trim());
+        } catch (_fenceErr) {}
+      }
+      const objMatch = withoutFences.match(/\{[\s\S]*\}/);
+      if (objMatch) {
+        try {
+          return JSON.parse(objMatch[0]);
+        } catch (_objErr) {}
+      }
+      const arrMatch = withoutFences.match(/\[[\s\S]*\]/);
+      if (arrMatch) {
+        try {
+          return JSON.parse(arrMatch[0]);
+        } catch (_arrErr) {}
+      }
+      throw firstErr;
+    }
+  }
+
   isAvailable() {
     return !!(this.client || this.gemini);
   }
 }
 
-module.exports = { AITextService, PROVIDERS, GEMINI_MODELS, GEMINI_DEFAULT_MODEL };
+module.exports = { AITextService, PROVIDERS, GEMINI_MODELS, GEMINI_DEFAULT_MODEL, OPENROUTER_FREE_MODELS };

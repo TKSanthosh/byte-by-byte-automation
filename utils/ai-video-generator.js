@@ -708,7 +708,7 @@ class AIVideoGenerator {
     this.logger.info(`Generating ${count} visual assets with style: ${style}`);
 
     try {
-      if (!this.openai && !this.gemini) {
+      if ((!this.openai && !this.gemini) || (!this.openai && this.geminiImageUnavailable)) {
         return await this.simulateVisualAssets(prompt, style, count);
       }
 
@@ -724,7 +724,15 @@ class AIVideoGenerator {
       this.logger.info(`Generated ${localPaths.length} visual assets`);
       return localPaths;
     } catch (error) {
-      this.logger.error('Visual asset generation failed:', error);
+      const msg = error?.message || String(error);
+      if (/quota|RESOURCE_EXHAUSTED|429/i.test(msg)) {
+        if (!this.geminiImageUnavailable) {
+          this.logger.warn('Gemini image generation quota unavailable (limit 0); using procedural SVG & local assets cleanly.');
+        }
+        this.geminiImageUnavailable = true;
+      } else {
+        this.logger.error(`Visual asset generation failed: ${msg}`);
+      }
       return await this.simulateVisualAssets(prompt, style, count);
     }
   }
@@ -4013,7 +4021,7 @@ class AIVideoGenerator {
     this.logger.info('Generating custom thumbnail...');
 
     try {
-      if (!this.openai && !this.gemini) {
+      if ((!this.openai && !this.gemini) || (!this.openai && this.geminiImageUnavailable)) {
         return await this.simulateThumbnailGeneration(script, style);
       }
 
@@ -4029,7 +4037,15 @@ class AIVideoGenerator {
         fileSize: await this.getFileSize(thumbnailPath)
       };
     } catch (error) {
-      this.logger.error('Thumbnail generation failed:', error);
+      const msg = error?.message || String(error);
+      if (/quota|RESOURCE_EXHAUSTED|429/i.test(msg)) {
+        if (!this.geminiImageUnavailable) {
+          this.logger.warn('Gemini image generation quota unavailable (limit 0); using procedural thumbnail fallback.');
+        }
+        this.geminiImageUnavailable = true;
+      } else {
+        this.logger.error(`Thumbnail generation failed: ${msg}`);
+      }
       return await this.simulateThumbnailGeneration(script, style);
     }
   }

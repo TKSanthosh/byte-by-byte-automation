@@ -8,7 +8,9 @@ class QualityEvolutionService {
     this.db = db;
     this.options = options;
     this.logger = new Logger('QualityEvolutionService');
-    const creds = options.credentials?.getAllCredentials ? options.credentials.getAllCredentials() : (options.credentials || {});
+    const creds = options.credentials?.getAllCredentials
+      ? options.credentials.getAllCredentials()
+      : (options.credentials?.credentials || options.credentials || {});
     this.aiTextService = options.aiTextService || new AITextService(creds);
     this.directivesFilePath = path.join(__dirname, '..', 'data', 'quality-evolution-directives.json');
   }
@@ -156,16 +158,11 @@ Respond with ONLY valid JSON:
   parseJsonFromText(text) {
     if (!text) return null;
     try {
+      if (this.aiTextService && typeof this.aiTextService.parseJsonResponse === 'function') {
+        return this.aiTextService.parseJsonResponse(text);
+      }
       return JSON.parse(text);
     } catch (_e) {
-      const match = text.match(/\{[\s\S]*\}/);
-      if (match) {
-        try {
-          return JSON.parse(match[0]);
-        } catch (_e2) {
-          return null;
-        }
-      }
       return null;
     }
   }

@@ -145,7 +145,8 @@ jobs:
             echo "No state updates to commit."
           else
             git commit -m "chore(ai): evolve video quality directives & update suggestions [skip ci]"
-            git pull --rebase origin master || true
+            git checkout -- data/used_gifs.json data/youtube_automation.db 2>/dev/null || true
+            git pull --rebase --autostash origin master || true
             git push origin HEAD:master || echo "Push notice: Branch protected or no changes."
           fi
 

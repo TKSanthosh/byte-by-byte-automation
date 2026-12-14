@@ -201,7 +201,7 @@ Return ONLY valid JSON with this exact shape:
 }`;
 
         const raw = await this.aiTextService.generateText(prompt, { maxTokens: 2500, temperature: 0.65 });
-        const parsed = JSON.parse(raw.replace(/^```json/i, '').replace(/```$/, '').trim());
+        const parsed = this.aiTextService.parseJsonResponse ? this.aiTextService.parseJsonResponse(raw) : JSON.parse(raw.replace(/^```json/i, '').replace(/```$/, '').trim());
 
         const words = (parsed.spokenNarration || '').split(/\s+/).length;
         const estimatedSeconds = Math.max(120, Math.ceil((words / 130) * 60));

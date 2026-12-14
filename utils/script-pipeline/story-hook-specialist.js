@@ -36,7 +36,7 @@ Respond strictly with valid JSON.`;
 
     try {
       const response = await this.ai.generateText(prompt);
-      return JSON.parse(response.replace(/^```json/i, '').replace(/```$/, '').trim());
+      return this.ai.parseJsonResponse ? this.ai.parseJsonResponse(response) : JSON.parse(response.replace(/^```json/i, '').replace(/```$/, '').trim());
     } catch (err) {
       return {
         hooks: [

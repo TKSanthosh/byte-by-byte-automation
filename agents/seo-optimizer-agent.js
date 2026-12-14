@@ -171,21 +171,7 @@ Keep tags under YouTube's 500 character total guidance. Avoid fabricated statist
   }
 
   parseAIJsonResponse(response) {
-    const text = String(response || '').trim();
-    const withoutFences = text
-      .replace(/^```(?:json)?\s*/i, '')
-      .replace(/```$/i, '')
-      .trim();
-
-    try {
-      return JSON.parse(withoutFences);
-    } catch (error) {
-      const match = withoutFences.match(/\{[\s\S]*\}/);
-      if (!match) {
-        throw error;
-      }
-      return JSON.parse(match[0]);
-    }
+    return this.aiTextService.parseJsonResponse(response);
   }
 
   normalizeAITags(tags, strategy) {
