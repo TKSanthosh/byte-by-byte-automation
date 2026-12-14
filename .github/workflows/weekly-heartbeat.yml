@@ -31,7 +31,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Update Heartbeat State
         run: |
@@ -65,7 +65,15 @@ jobs:
             echo "No state changes to commit."
           else
             git commit -m "chore(automation): weekly repository heartbeat [skip ci]"
-            git pull --rebase origin master || true
+            if ! git pull --rebase --autostash origin master; then
+              git rebase --abort 2>/dev/null || true
+              git fetch origin master
+              if ! git rebase --autostash origin/master; then
+                git rebase --abort 2>/dev/null || true
+                echo "::error::Failed to rebase weekly heartbeat commit onto origin/master."
+                exit 1
+              fi
+            fi
             git push origin HEAD:master
             echo "Successfully pushed weekly heartbeat commit."
           fi

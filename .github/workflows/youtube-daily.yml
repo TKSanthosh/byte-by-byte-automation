@@ -52,10 +52,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node.js (v20)
+      - name: Setup Node.js (v22)
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: 'npm'
 
       - name: Install Project Dependencies
@@ -125,20 +125,23 @@ jobs:
           VIDEO_PROVIDER: "slideshow"
           VIDEO_RESOLUTION: "1080p"
           NODE_ENV: "production"
+          COUNT: ${{ inputs.video_count || '1' }}
+          FORMAT: ${{ inputs.format || 'short' }}
+          TARGET_TOPIC: ${{ inputs.topic || '' }}
         run: |
-          COUNT="${{ inputs.video_count || '1' }}"
-          TOPIC="${{ inputs.topic || '' }}"
-          
-          CMD="node scripts/run-pipeline.js --count=$COUNT --length=short"
-          if [ -n "$TOPIC" ]; then
-            CMD="$CMD --topic=\"$TOPIC\""
-          fi
-          
-          echo "🎬 Running Production Command: $CMD"
-          eval $CMD || {
+          run_pipeline() {
+            if [ -n "$TARGET_TOPIC" ]; then
+              node scripts/run-pipeline.js --count="$COUNT" --length="$FORMAT" --topic="$TARGET_TOPIC"
+            else
+              node scripts/run-pipeline.js --count="$COUNT" --length="$FORMAT"
+            fi
+          }
+
+          echo "🎬 Running Production Command (count=$COUNT, length=$FORMAT${TARGET_TOPIC:+, topic=$TARGET_TOPIC})"
+          run_pipeline || {
             echo "⚠️ Production cycle encountered a transient error. Retrying once in 15 seconds..."
             sleep 15
-            eval $CMD
+            run_pipeline
           }
 
       # ── Phase 3: Commit Evolutionary State & Suggestions Back to Repository ──
@@ -162,8 +165,16 @@ jobs:
           else
             git commit -m "chore(ai): evolve video quality directives & update suggestions [skip ci]"
             git checkout -- data/used_gifs.json data/youtube_automation.db 2>/dev/null || true
-            git pull --rebase --autostash origin master || true
-            git push origin HEAD:master || echo "Push notice: Branch protected or no changes."
+            if ! git pull --rebase --autostash origin master; then
+              git rebase --abort 2>/dev/null || true
+              git fetch origin master
+              if ! git rebase --autostash origin/master; then
+                git rebase --abort 2>/dev/null || true
+                echo "::error::Failed to rebase state updates onto origin/master."
+                exit 1
+              fi
+            fi
+            git push origin HEAD:master
           fi
 
       # ── Phase 4: Upload Run Artifacts for Audit ──

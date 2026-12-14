@@ -2,7 +2,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
-const REPOSITORY = process.env.GITHUB_REPOSITORY || 'darkzOGx/youtube-automation-agent';
+const REPOSITORY = process.env.GITHUB_REPOSITORY || 'TKSanthosh/byte-by-byte-automation';
 const REPORT_ROOT = path.join(__dirname, '..', '..', 'reports', 'growth');
 const now = new Date();
 const snapshotDate = now.toISOString().slice(0, 10);
