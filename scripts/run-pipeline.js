@@ -32,13 +32,13 @@ function parseArgs() {
 
   for (const arg of args) {
     if (arg.startsWith('--count=')) {
-      options.count = parseInt(arg.split('=')[1], 10) || 1;
+      options.count = parseInt(arg.slice('--count='.length), 10) || 1;
     } else if (arg.startsWith('--topic=')) {
-      options.topic = arg.split('=')[1];
+      options.topic = arg.slice('--topic='.length);
     } else if (arg.startsWith('--length=')) {
-      options.length = arg.split('=')[1];
+      options.length = arg.slice('--length='.length);
     } else if (arg.startsWith('--style=')) {
-      options.style = arg.split('=')[1];
+      options.style = arg.slice('--style='.length);
     }
   }
 
@@ -157,7 +157,7 @@ async function run() {
       logger.info('Brainstorming topic & strategy with Series Engine...');
       const { SeriesService } = require('../utils/series-service');
       const seriesService = new SeriesService();
-      const seriesPlan = seriesService.getNextEpisodePlan(options.topic);
+      const seriesPlan = options.topic ? null : seriesService.getNextEpisodePlan();
 
       let topicForCycle = options.topic || (seriesPlan ? seriesPlan.topic : null);
 
@@ -269,6 +269,8 @@ async function run() {
           });
           if (igResult.success) {
             console.log(chalk.magenta.bold(`   📸 INSTAGRAM REEL PUBLISHED SUCCESSFULLY`));
+          } else if (!igResult.skipped) {
+            logger.warn(`Instagram Reel publishing failed: ${igResult.error || 'Unknown error'}`);
           }
         } catch (igErr) {
           logger.warn(`Instagram Reel publishing notice: ${igErr.message}`);
@@ -280,6 +282,7 @@ async function run() {
       // 7. Direct Upload to YouTube
       logger.info('Uploading directly to YouTube...');
       const scheduleEntry = {
+        id: productionData.id,
         productionId: productionData.id,
         publishTime: null,
         metadata: {
@@ -294,42 +297,52 @@ async function run() {
       youtubeUrl = null;
       try {
         const uploadRes = await publishingAgent.uploadToYouTube(scheduleEntry);
-        const isShort = strategy.requestedLengthKey !== 'extended' && strategy.requestedLength !== '20-30 minutes';
-        youtubeUrl = isShort
-          ? `https://www.youtube.com/shorts/${uploadRes.id}`
-          : `https://www.youtube.com/watch?v=${uploadRes.id}`;
-        console.log(chalk.green.bold(`   ✅ UPLOAD SUCCESSFUL: ${youtubeUrl}`));
-
-        // Continuous Evolutionary Quality Audit: Evaluate uploaded video to guarantee next video is better
-        try {
-          const { QualityEvolutionService } = require('../utils/quality-evolution-service');
-          const qualityEvolution = new QualityEvolutionService(db, { credentials });
-          await qualityEvolution.analyzeUploadedVideo({
-            videoId: uploadRes.id,
+        if (uploadRes?.skipped) {
+          console.log(chalk.yellow.bold(`   ⚠️  UPLOAD SKIPPED (${uploadRes.reason || 'duplicate'}): Existing video ${uploadRes.existingId || 'N/A'}`));
+          results.push({
             title: script.title,
-            category: strategy.category,
-            targetLength: strategy.requestedLengthKey || 'short',
-            scriptSummary: script.narration,
-            hook: script.hook
+            status: 'SKIPPED_DUPLICATE',
+            url: 'Skipped',
+            durationSec: Math.round((Date.now() - cycleStart) / 1000)
           });
-        } catch (evoErr) {
-          logger.warn(`Quality evolution post-upload notice: ${evoErr.message}`);
-        }
+        } else {
+          const isShort = strategy.requestedLengthKey !== 'extended' && strategy.requestedLength !== '20-30 minutes';
+          youtubeUrl = isShort
+            ? `https://www.youtube.com/shorts/${uploadRes.id}`
+            : `https://www.youtube.com/watch?v=${uploadRes.id}`;
+          console.log(chalk.green.bold(`   ✅ UPLOAD SUCCESSFUL: ${youtubeUrl}`));
 
-        results.push({
-          title: script.title,
-          status: 'PUBLISHED',
-          url: youtubeUrl,
-          durationSec: Math.round((Date.now() - cycleStart) / 1000)
-        });
-
-        // Advance Series Episode State for continuous viewer bingeing
-        if (seriesPlan?.seriesId) {
+          // Continuous Evolutionary Quality Audit: Evaluate uploaded video to guarantee next video is better
           try {
-            seriesService.advanceToNextEpisode(seriesPlan.seriesId);
-            console.log(chalk.cyan(`   📈 Advanced series: "${seriesPlan.seriesName}" for the next cycle`));
-          } catch (advErr) {
-            logger.warn(`Series advancement notice: ${advErr.message}`);
+            const { QualityEvolutionService } = require('../utils/quality-evolution-service');
+            const qualityEvolution = new QualityEvolutionService(db, { credentials });
+            await qualityEvolution.analyzeUploadedVideo({
+              videoId: uploadRes.id,
+              title: script.title,
+              category: strategy.category,
+              targetLength: strategy.requestedLengthKey || 'short',
+              scriptSummary: script.narration,
+              hook: script.hook
+            });
+          } catch (evoErr) {
+            logger.warn(`Quality evolution post-upload notice: ${evoErr.message}`);
+          }
+
+          results.push({
+            title: script.title,
+            status: 'PUBLISHED',
+            url: youtubeUrl,
+            durationSec: Math.round((Date.now() - cycleStart) / 1000)
+          });
+
+          // Advance Series Episode State for continuous viewer bingeing
+          if (seriesPlan?.seriesId) {
+            try {
+              seriesService.advanceToNextEpisode(seriesPlan.seriesId);
+              console.log(chalk.cyan(`   📈 Advanced series: "${seriesPlan.seriesName}" for the next cycle`));
+            } catch (advErr) {
+              logger.warn(`Series advancement notice: ${advErr.message}`);
+            }
           }
         }
       } catch (uploadError) {

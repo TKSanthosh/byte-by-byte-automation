@@ -440,32 +440,79 @@ class AIVideoGenerator {
     await fs.mkdir(tempDir, { recursive: true });
 
     try {
-      const tts = new MsEdgeTTS();
-      await tts.setMetadata(voiceName, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
-
-      // Edge TTS websocket limits single utterances. If <= 350 chars, synthesize directly.
+      // Edge TTS websocket limits single utterances. If <= 350 chars, synthesize directly with 1 retry.
       if (cleanText.length <= 350) {
-        const res = await tts.toFile(tempDir, cleanText, prosody);
-        tts.close();
-        if (fsSync.existsSync(res.audioFilePath) && fsSync.statSync(res.audioFilePath).size > 500) {
-          await fs.copyFile(res.audioFilePath, outputPath);
-          await fs.rm(tempDir, { recursive: true, force: true }).catch(() => {});
-          this.logger.info(`Neural audio generated successfully: ${outputPath} (${(fsSync.statSync(outputPath).size / 1024).toFixed(1)} KB)`);
-          return outputPath;
+        let lastSingleErr = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const attemptDir = path.join(tempDir, `s_${attempt}`);
+          await fs.mkdir(attemptDir, { recursive: true });
+          let tts = null;
+          try {
+            tts = new MsEdgeTTS();
+            await tts.setMetadata(voiceName, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
+            const res = await tts.toFile(attemptDir, cleanText, prosody);
+            if (fsSync.existsSync(res.audioFilePath) && fsSync.statSync(res.audioFilePath).size > 500) {
+              await fs.copyFile(res.audioFilePath, outputPath);
+              await fs.rm(tempDir, { recursive: true, force: true }).catch(() => {});
+              this.logger.info(`Neural audio generated successfully: ${outputPath} (${(fsSync.statSync(outputPath).size / 1024).toFixed(1)} KB)`);
+              return outputPath;
+            }
+            throw new Error('Generated neural audio file was missing or empty');
+          } catch (sErr) {
+            lastSingleErr = sErr;
+            if (attempt === 0) {
+              await new Promise(r => setTimeout(r, 250));
+            }
+          } finally {
+            if (tts) {
+              try { tts.close(); } catch (_) {}
+            }
+          }
         }
-        throw new Error('Generated neural audio file was missing or empty');
+        throw lastSingleErr || new Error('Generated neural audio file was missing or empty');
       }
 
       // Sentence chunking for longer texts (e.g. full narration scripts)
-      const sentences = cleanText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [cleanText];
+      const rawSentences = cleanText.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [cleanText];
+      const sentences = [];
+      for (const rawS of rawSentences) {
+        const trimmed = rawS.trim();
+        if (!trimmed) continue;
+        if (trimmed.length <= 280) {
+          sentences.push(trimmed);
+        } else {
+          // Split oversized single sentence without punctuation on word boundaries <= 260 chars
+          const words = trimmed.split(/\s+/);
+          let part = '';
+          for (const word of words) {
+            if (!word) continue;
+            if (word.length > 260) {
+              if (part) {
+                sentences.push(part);
+                part = '';
+              }
+              for (let pos = 0; pos < word.length; pos += 260) {
+                sentences.push(word.slice(pos, pos + 260));
+              }
+            } else if ((part ? `${part} ${word}` : word).length <= 260) {
+              part = part ? `${part} ${word}` : word;
+            } else {
+              sentences.push(part);
+              part = word;
+            }
+          }
+          if (part) sentences.push(part);
+        }
+      }
+
       const chunks = [];
       let currentChunk = '';
       for (const s of sentences) {
-        if ((currentChunk + ' ' + s).length <= 280) {
-          currentChunk = (currentChunk + ' ' + s).trim();
+        if ((currentChunk ? `${currentChunk} ${s}` : s).length <= 280) {
+          currentChunk = currentChunk ? `${currentChunk} ${s}` : s;
         } else {
           if (currentChunk) chunks.push(currentChunk);
-          currentChunk = s.trim();
+          currentChunk = s;
         }
       }
       if (currentChunk) chunks.push(currentChunk);
@@ -483,22 +530,25 @@ class AIVideoGenerator {
             chunkTts = new MsEdgeTTS();
             await chunkTts.setMetadata(voiceName, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
             const res = await chunkTts.toFile(chunkDir, chunks[i], prosody);
-            chunkTts.close();
             if (fsSync.existsSync(res.audioFilePath) && fsSync.statSync(res.audioFilePath).size > 300) {
               chunkFiles.push(res.audioFilePath);
               chunkSaved = true;
               break;
             }
+            throw new Error(`Chunk ${i} generated empty or missing neural audio`);
           } catch (cErr) {
             lastErr = cErr;
-            if (chunkTts) {
-              try { chunkTts.close(); } catch (_e) {}
+            if (attempt === 0) {
+              await new Promise(r => setTimeout(r, 200));
             }
-            await new Promise(r => setTimeout(r, 200));
+          } finally {
+            if (chunkTts) {
+              try { chunkTts.close(); } catch (_) {}
+            }
           }
         }
-        if (!chunkSaved && lastErr) {
-          throw lastErr;
+        if (!chunkSaved) {
+          throw lastErr || new Error(`Chunk ${i} failed to synthesize`);
         }
       }
 
@@ -1052,6 +1102,7 @@ class AIVideoGenerator {
           }
         } else {
           slideDuration = 20;
+          this.logger.warn(`Slide ${i + 1}/${slideCount} TTS audio unavailable (${narrationText ? 'synthesis failed or empty audio' : 'empty narration'}); falling back to ${slideDuration}s silent audio track.`);
           await runFFmpeg([
             '-y',
             '-f', 'lavfi',
@@ -2590,7 +2641,7 @@ class AIVideoGenerator {
       text = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
       // 3. Keyword highlighting
-      const keywords = ['const', 'let', 'var', 'function', 'class', 'return', 'async', 'await', 'if', 'else', 'for', 'while', 'import', 'from', 'export', 'try', 'catch', 'new', 'throw', 'switch', 'case', 'break', 'typedef', 'struct', 'def', 'with', 'as', 'in', 'lambda', 'yield', 'void', 'final', 'package', 'type', 'select', 'default', 'go'];
+      const keywords = ['const', 'let', 'var', 'function', 'class', 'return', 'async', 'await', 'if', 'else', 'for', 'while', 'import', 'from', 'export', 'try', 'catch', 'new', 'throw', 'switch', 'case', 'break', 'typedef', 'struct', 'def', 'with', 'as', 'in', 'lambda', 'yield', 'void', 'final', 'package', 'type', 'select', 'default', 'go', 'fn', 'mut', 'pub', 'impl', 'enum', 'match', 'unsafe', 'use', 'mod'];
       const kwRegex = new RegExp(`\\b(${keywords.join('|')})\\b`, 'g');
       text = text.replace(kwRegex, '<span class="syn-kw">$1</span>');
 
@@ -2918,7 +2969,9 @@ class AIVideoGenerator {
         const codeSnippet = slide.codeSnippet || this.getTopicCodeSnippet(script.title || slide.headline);
         const lang = (seriesPlan?.language || '').toLowerCase();
         let codeFileName = 'terminal / solution.ts';
-        if (lang.includes('dart') || /dart|flutter/i.test(script.title || '')) {
+        if (lang.includes('rust') || /rust|borrow checker|tokio/i.test(script.title || '')) {
+          codeFileName = 'terminal / main.rs';
+        } else if (lang.includes('dart') || /dart|flutter/i.test(script.title || '')) {
           codeFileName = 'terminal / isolate_worker.dart';
         } else if (lang.includes('go') || /go|golang/i.test(script.title || '')) {
           codeFileName = 'terminal / worker.go';

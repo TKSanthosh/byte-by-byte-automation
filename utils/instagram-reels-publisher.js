@@ -13,6 +13,49 @@ class InstagramReelsPublisher {
     return Boolean(this.sessionId);
   }
 
+  formatCaption(caption, hashtags = []) {
+    const defaultTags = ['#reels', '#coding', '#softwareengineering', '#developer', '#tech'];
+    const rawTags = Array.isArray(hashtags)
+      ? hashtags.join(' ').split(/\s+/)
+      : String(hashtags || '').split(/\s+/);
+
+    const seen = new Set();
+    const dedupedTags = [];
+    for (const rawTag of [...rawTags, ...defaultTags]) {
+      const cleaned = String(rawTag || '').trim();
+      if (!cleaned) continue;
+      const normalized = cleaned.startsWith('#') ? cleaned : `#${cleaned}`;
+      if (normalized.length <= 1) continue;
+      const key = normalized.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      dedupedTags.push(normalized);
+      if (dedupedTags.length >= 28) break;
+    }
+
+    const baseCaption = String(caption || '').trim();
+    const selectedTags = [...dedupedTags];
+
+    const buildText = () => {
+      if (baseCaption && selectedTags.length > 0) {
+        return `${baseCaption}\n\n${selectedTags.join(' ')}`;
+      }
+      return baseCaption || selectedTags.join(' ');
+    };
+
+    let fullCaption = buildText();
+    while (fullCaption.length > 2200 && selectedTags.length > 0) {
+      selectedTags.pop();
+      fullCaption = buildText();
+    }
+
+    if (fullCaption.length > 2200) {
+      fullCaption = `${fullCaption.slice(0, 2197)}...`;
+    }
+
+    return fullCaption;
+  }
+
   async publishReel({ videoPath, caption, hashtags = [] }) {
     if (!this.isConfigured()) {
       console.log('ℹ️  Instagram session ID not configured. Skipping Instagram Reel publish.');
@@ -274,8 +317,7 @@ class InstagramReelsPublisher {
 
       // Step 3: Write Caption and Hashtags
       console.log('   ✍️  Adding caption and high-reach hashtags...');
-      const tagsList = Array.isArray(hashtags) ? hashtags.join(' ') : String(hashtags || '');
-      const fullCaption = `${caption || ''}\n\n${tagsList}\n#reels #coding #softwareengineering #developer #tech`.trim();
+      const fullCaption = this.formatCaption(caption, hashtags);
 
       const captionSelector = 'div[role="dialog"] div[aria-label="Write a caption..."], div[role="dialog"] div[role="textbox"][contenteditable="true"]';
       await page.waitForSelector(captionSelector, { timeout: 15000 });
@@ -304,20 +346,60 @@ class InstagramReelsPublisher {
       });
       await page.locator(shareSelector).first().click({ force: true }).catch(() => null);
 
-      // Step 5: Wait for confirmation modal or modal detachment
+      // Step 5: Wait for confirmation modal or modal detachment after "Sharing"
       console.log('   ⏳ Waiting for Instagram upload processing...');
+      let confirmed = false;
+      let publishError = null;
       try {
-        await Promise.race([
-          page.waitForSelector('text=Your reel has been shared, text=Your post has been shared, text=Post shared, text=Shared reel, img[alt="Animated checkmark"]', { timeout: 120000 }),
-          page.waitForFunction(() => {
-            const dialogs = Array.from(document.querySelectorAll('div[role="dialog"]'));
-            return dialogs.some(d => /shared|done/i.test(d.innerText) || !!d.querySelector('img[alt="Animated checkmark"]'));
-          }, { timeout: 120000 })
-        ]);
-        console.log('   ✅ Instagram Reel upload stream completed.');
+        await page.evaluate(() => { window.__igSawSharing = false; }).catch(() => {});
+        const confirmWait = page.waitForSelector(
+          'text=Your reel has been shared, text=Your post has been shared, text=Post shared, text=Shared reel, img[alt="Animated checkmark"]',
+          { timeout: 120000 }
+        ).then(() => ({ status: 'confirmed' }));
+        const stateWait = page.waitForFunction(() => {
+          const dialogs = Array.from(document.querySelectorAll('div[role="dialog"]'));
+          if (dialogs.some(d => /\bsharing\b/i.test(d.innerText || ''))) {
+            window.__igSawSharing = true;
+          }
+          for (const d of dialogs) {
+            const txt = d.innerText || '';
+            if (/couldn'?t be shared|could not be shared|something went wrong|try again|couldn'?t be uploaded|upload failed|failed to share/i.test(txt)) {
+              return { status: 'error', message: txt.slice(0, 200).replace(/\s+/g, ' ').trim() };
+            }
+            if (d.querySelector('img[alt="Animated checkmark"]') || /your reel has been shared|your post has been shared|post shared|shared reel|\bshared\b/i.test(txt)) {
+              return { status: 'confirmed' };
+            }
+          }
+          if (window.__igSawSharing && dialogs.length === 0) {
+            return { status: 'confirmed' };
+          }
+          return false;
+        }, { timeout: 120000 }).then(res => res.jsonValue());
+
+        confirmWait.catch(() => {});
+        stateWait.catch(() => {});
+        const outcome = await Promise.race([confirmWait, stateWait]);
+        if (outcome?.status === 'confirmed') {
+          confirmed = true;
+          console.log('   ✅ Instagram Reel upload stream completed.');
+        } else if (outcome?.status === 'error') {
+          publishError = outcome.message || 'Instagram reported an error while sharing the Reel';
+        }
       } catch (waitErr) {
+        publishError = `Timed out waiting for Instagram share confirmation: ${waitErr.message}`;
         console.log(`   Notice: waiting for confirmation: ${waitErr.message}`);
       }
+
+      if (!confirmed || publishError) {
+        const errMsg = publishError || 'Instagram share confirmation was not observed';
+        console.error(`   ❌ Instagram Reel publish failed: ${errMsg}`);
+        return {
+          success: false,
+          platform: 'instagram_reels',
+          error: errMsg
+        };
+      }
+
       await page.waitForTimeout(5000);
 
       console.log('   ✅ Instagram Reel successfully published!\n');
