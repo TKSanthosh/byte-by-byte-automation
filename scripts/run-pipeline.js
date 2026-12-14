@@ -287,6 +287,7 @@ async function run() {
         publishTime: null,
         metadata: {
           seo,
+          seriesPlan: seriesPlan || null,
           thumbnail: { path: thumbnailPath },
           video: { path: videoPath },
           privacyStatus: process.env.DEFAULT_PRIVACY_STATUS || 'public',

@@ -67,9 +67,11 @@ class SEOOptimizerAgent {
         const nextEpNum = (sp.episode % sp.totalEpisodes) + 1;
         const seriesHeader = `⚡ Part ${sp.episode} of the ${sp.seriesName} (${sp.episode}/${sp.totalEpisodes})\n👉 Follow & Subscribe for Episode ${nextEpNum} tomorrow: ${sp.nextTeaser}\n\n`;
         description = `${seriesHeader}${description}`;
-        const seriesTags = [sp.language, `${sp.language}Tutorial`, `${sp.language}Developer`, `${sp.language}Masterclass`].filter(Boolean);
-        for (const st of seriesTags) {
-          if (!tags.includes(st)) tags.push(st);
+        if (sp.language) {
+          const seriesTags = [sp.language, `${sp.language}Tutorial`, `${sp.language}Developer`, `${sp.language}Masterclass`].filter(Boolean);
+          for (const st of seriesTags) {
+            if (!tags.includes(st)) tags.push(st);
+          }
         }
       }
 

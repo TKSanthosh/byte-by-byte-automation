@@ -417,6 +417,7 @@ class SeriesService {
       seriesId: activeSeries.id,
       seriesName: activeSeries.name,
       seriesBadge: activeSeries.badge,
+      language: activeSeries.language,
       episode: currentEp.episode,
       totalEpisodes: activeSeries.episodes.length,
       topic: currentEp.topic,
