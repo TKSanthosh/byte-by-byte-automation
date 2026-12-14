@@ -278,6 +278,75 @@ const SERIES_CATALOG = [
         cliffhangerNarration: 'That wraps our Java JVM series! Tomorrow we launch our Rust Systems Masterclass. Subscribe so you do not miss Episode 1!'
       }
     ]
+  },
+  {
+    id: 'rust_systems',
+    name: 'Rust Systems & Memory Safety',
+    badge: 'RUST SYSTEMS',
+    language: 'Rust',
+    description: 'Under-the-hood mechanics of Rust ownership, zero-cost abstractions, async state machines, FFI safety, and lock-free concurrency.',
+    episodes: [
+      {
+        episode: 1,
+        topic: 'Rust Ownership & Borrow Checker: Memory Safety Without GC',
+        hookAngle: 'How does Rust guarantee zero use-after-free bugs and zero data races at compile time without running a garbage collector?',
+        problemHeadline: 'Dangling Pointers & Double-Free Memory Corruption',
+        keyPrinciple: 'Every value has one owner; the borrow checker enforces either one mutable reference or many immutable references at compile time.',
+        codeSnippet: `// Compile-Time Ownership & Borrowing\nfn main() {\n  let s1 = String::from("byte");\n  let s2 = s1; // Move! s1 is invalidated at compile time\n  // println!("{}", s1); // Compile Error: borrow of moved value\n  let len = calculate_len(&s2); // Immutable borrow (&T)\n}`,
+        dsaType: 'stack_heap',
+        dsaFlow: 'Stack Owner (Ptr, Len, Cap) -> Heap Buffer -> Move Transfers Ownership -> Drop at Scope End',
+        nextTeaser: 'Zero-Cost Abstractions & Monomorphization: How Generics Run at C Speed',
+        cliffhangerNarration: 'In Episode 2, we uncover how Rust generics compile down to zero-overhead machine code via monomorphization. Follow Byte By Byte for Part 2!'
+      },
+      {
+        episode: 2,
+        topic: 'Rust Zero-Cost Abstractions & Monomorphization Explained',
+        hookAngle: 'High-level iterators and generic traits in Rust look like Python, yet compile into the exact same assembly as hand-written C loops.',
+        problemHeadline: 'Dynamic Dispatch Virtual Table & Abstraction Overhead',
+        keyPrinciple: 'Static dispatch monomorphizes generics into specialized machine code per concrete type, letting LLVM inline and vectorize loops.',
+        codeSnippet: `// Monomorphization: Zero Runtime Vtable Cost\nfn sum_squares<T: Iterator<Item = i64>>(iter: T) -> i64 {\n  iter.map(|x| x * x).sum() // Compiles to tight SIMD instructions!\n}\n// Static dispatch generates sum_squares_Range, no heap or vtable!`,
+        dsaType: 'system_flowchart',
+        dsaFlow: 'Generic Trait Source -> Monomorphization (Per Concrete Type) -> LLVM Inlining & SIMD -> Native Binary',
+        nextTeaser: 'Tokio Async State Machines: How Rust Polls 1,000,000 Futures on Zero Heap Threads',
+        cliffhangerNarration: 'In Episode 3, we crack open Tokio async state machines and see why Rust Futures do zero work until polled. Follow for Part 3!'
+      },
+      {
+        episode: 3,
+        topic: 'Tokio Async State Machines: Zero-Cost Rust Futures Under the Hood',
+        hookAngle: 'Unlike JavaScript Promises that start running immediately, an async function in Rust does literally nothing until polled as a state machine.',
+        problemHeadline: 'Heap Allocation Overhead of Stackful Coroutines',
+        keyPrinciple: 'Rust compiles async/await into compact stackless enum state machines driven by Tokio epoll/kqueue readiness notifications and Wakers.',
+        codeSnippet: `// Compiler-Generated Future State Machine\nasync fn fetch_user(id: u64) -> String {\n  let row = db_query(id).await; // Yield Point: State::WaitingOnDb\n  format!("User: {}", row)      // Resumed via Waker::wake()!\n}\n// Poll::Pending suspends without blocking the Tokio worker thread!`,
+        dsaType: 'event_loop',
+        dsaFlow: 'Tokio Executor -> Poll Future State Machine -> Poll::Pending -> Reactor I/O Event -> Waker Re-queues Task',
+        nextTeaser: 'Unsafe Rust & FFI Boundaries: Where the Borrow Checker Stops',
+        cliffhangerNarration: 'In Episode 4, we cross into Unsafe Rust and C FFI boundaries where one unchecked pointer can break soundness. See you in Part 4!'
+      },
+      {
+        episode: 4,
+        topic: 'Unsafe Rust & FFI Boundaries: Raw Pointers Without UB',
+        hookAngle: 'When Rust talks to C libraries or kernel syscalls, the borrow checker steps aside—and a single unaligned pointer can trigger undefined behavior.',
+        problemHeadline: 'Out-of-Bounds Reads & Lifetime Violations Across C FFI',
+        keyPrinciple: 'Encapsulate unsafe raw pointer dereferences and extern "C" calls behind minimal, audited safe abstractions that uphold Rust aliasing invariants.',
+        codeSnippet: `// Minimal Safe Wrapper Over C FFI\nextern "C" { fn c_checksum(ptr: *const u8, len: usize) -> u32; }\n\npub fn safe_checksum(buf: &[u8]) -> u32 {\n  // Invariant upheld: slice guarantees valid non-null ptr & len\n  unsafe { c_checksum(buf.as_ptr(), buf.len()) }\n}`,
+        dsaType: 'buffer_overflow',
+        dsaFlow: 'Safe Rust Slice (&[u8]) -> Bounds & Alignment Guard -> Unsafe FFI Call -> C Raw Pointer Boundary',
+        nextTeaser: 'Lock-Free MPSC Channels: Passing Millions of Messages Without a Mutex',
+        cliffhangerNarration: 'In Episode 5, we dissect lock-free MPSC channels and atomic memory ordering in Rust. Follow to catch the finale!'
+      },
+      {
+        episode: 5,
+        topic: 'Rust Lock-Free MPSC Channels & Atomic Memory Ordering',
+        hookAngle: 'How do high-frequency Rust pipelines pass millions of messages across threads per second without ever acquiring a single mutex lock?',
+        problemHeadline: 'Mutex Contention & Cache-Line Bouncing Under Heavy Load',
+        keyPrinciple: 'Multi-Producer Single-Consumer channels use atomic compare-and-swap (CAS) tail pointers and Acquire/Release ordering to eliminate lock contention.',
+        codeSnippet: `// Lock-Free MPSC Message Passing\nuse std::sync::mpsc;\nlet (tx, rx) = mpsc::channel(); // Ownership moves across channel!\nlet tx2 = tx.clone();\nstd::thread::spawn(move || tx2.send(vec![1, 2, 3]).unwrap());\nlet data = rx.recv().unwrap(); // Zero-copy pointer handoff, no mutex!`,
+        dsaType: 'channel_buffer',
+        dsaFlow: 'Producers (Atomic CAS Tail) -> Lock-Free Linked Ring Queue -> Acquire/Release Fence -> Single Consumer',
+        nextTeaser: 'Next Series: Dart & Flutter Internals — Episode 1 returns tomorrow!',
+        cliffhangerNarration: 'That wraps our Rust Systems series! Tomorrow we loop back to our Dart & Flutter Internals Masterclass with Episode 1. Subscribe so you do not miss it!'
+      }
+    ]
   }
 ];
 
@@ -318,42 +387,17 @@ class SeriesService {
   }
 
   /**
-   * Determine the next topic, either from explicit topic matching or sequential series progression
+   * Determine the next topic from sequential series progression unless a manual topic is given
    */
-  getNextEpisodePlan(requestedTopic = '') {
-    const state = this.loadState();
-    const req = String(requestedTopic || '').toLowerCase().trim();
-
-    // 1. Check if user specified a topic matching one of our series
+  getNextEpisodePlan(manualTopic = '') {
+    const req = String(manualTopic || '').trim();
     if (req) {
-      for (const series of SERIES_CATALOG) {
-        const matchesSeries = req.includes(series.language.toLowerCase()) || 
-                              req.includes(series.id.split('_')[0]) ||
-                              series.episodes.some(ep => req.includes(ep.topic.toLowerCase()));
-        if (matchesSeries) {
-          const matchedEp = series.episodes.find(ep => req.includes(ep.topic.toLowerCase())) || series.episodes[0];
-          return {
-            isSeries: true,
-            seriesId: series.id,
-            seriesName: series.name,
-            seriesBadge: series.badge,
-            episode: matchedEp.episode,
-            totalEpisodes: series.episodes.length,
-            topic: matchedEp.topic,
-            hookAngle: matchedEp.hookAngle,
-            problemHeadline: matchedEp.problemHeadline,
-            keyPrinciple: matchedEp.keyPrinciple,
-            codeSnippet: matchedEp.codeSnippet,
-            dsaType: matchedEp.dsaType,
-            dsaFlow: matchedEp.dsaFlow,
-            nextTeaser: matchedEp.nextTeaser,
-            cliffhangerNarration: matchedEp.cliffhangerNarration
-          };
-        }
-      }
+      return null;
     }
 
-    // 2. Otherwise, progress through the active series sequentially
+    const state = this.loadState();
+
+    // Progress through the active series sequentially
     let activeSeries = SERIES_CATALOG.find(s => s.id === state.active_series_id);
     if (!activeSeries) {
       activeSeries = SERIES_CATALOG[0];
@@ -395,21 +439,27 @@ class SeriesService {
     const activeSeries = SERIES_CATALOG.find(s => s.id === (seriesId || state.active_series_id)) || SERIES_CATALOG[0];
 
     const nextEp = (state.current_episode || 1) + 1;
+    let loggedSeriesId = activeSeries.id;
     if (nextEp > activeSeries.episodes.length) {
       // Rotate to next series!
       const currentIdx = SERIES_CATALOG.findIndex(s => s.id === activeSeries.id);
-      const nextSeries = SERIES_CATALOG[(currentIdx + 1) % SERIES_CATALOG.length];
+      const nextSeriesIdx = (currentIdx + 1) % SERIES_CATALOG.length;
+      const nextSeries = SERIES_CATALOG[nextSeriesIdx];
       state.active_series_id = nextSeries.id;
       state.current_episode = 1;
+      state.total_episodes = nextSeries.episodes.length;
+      loggedSeriesId = nextSeries.id;
       this.logger.success(`🎉 Completed series: "${activeSeries.name}"! Rotating to new series: "${nextSeries.name}" Episode 1`);
     } else {
+      state.active_series_id = activeSeries.id;
       state.current_episode = nextEp;
+      state.total_episodes = activeSeries.episodes.length;
       this.logger.info(`📈 Advanced series "${activeSeries.name}" to Episode ${nextEp}/${activeSeries.episodes.length}`);
     }
 
     state.history = state.history || [];
     state.history.push({
-      seriesId: activeSeries.id,
+      seriesId: loggedSeriesId,
       episode: state.current_episode,
       timestamp: new Date().toISOString()
     });
