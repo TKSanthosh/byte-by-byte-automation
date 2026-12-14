@@ -1,5 +1,6 @@
 const { Logger } = require('../utils/logger');
 const { AITextService } = require('../utils/ai-text-service');
+const { getLatestMasterclassInfo } = require('../utils/masterclass-funnel');
 
 class SEOOptimizerAgent {
   constructor(db, credentials) {
@@ -73,6 +74,13 @@ class SEOOptimizerAgent {
             if (!tags.includes(st)) tags.push(st);
           }
         }
+      }
+
+      // Funnel Shorts viewers to the latest long-form deep-dive Masterclass if available
+      const latestMasterclass = getLatestMasterclassInfo();
+      if (latestMasterclass && !description.includes(latestMasterclass.url)) {
+        const mcTitle = latestMasterclass.title || latestMasterclass.shortTopic || 'Full Engineering Masterclass';
+        description = `${description.trim()}\n\n🎓 Watch the Full Deep-Dive Masterclass (${mcTitle}): ${latestMasterclass.url}`;
       }
 
       // Generate focused high-intent tech hashtags (3-5 tags)

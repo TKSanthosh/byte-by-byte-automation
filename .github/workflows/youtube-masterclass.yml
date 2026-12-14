@@ -1,7 +1,11 @@
 name: Weekly IT Masterclass Automation
 
 on:
-  # Manual Trigger Only (automated schedule disabled as requested by operator)
+  # Runs weekly every Sunday at 08:15 UTC (long-form 16:9 Masterclass to drive watch hours & Shorts funnel)
+  schedule:
+    - cron: '15 8 * * 0'
+
+  # Manual Trigger Only / On-Demand override
   workflow_dispatch:
     inputs:
       topic:
@@ -9,9 +13,9 @@ on:
         required: false
         default: ''
       chapters:
-        description: 'Number of chapters (leave empty for all 8 chapters, or e.g. 2 for quick validation)'
+        description: 'Number of chapters (defaults to 4 chapters / ~15 min deep dive; set up to 12 for full course)'
         required: false
-        default: ''
+        default: '4'
 
 concurrency:
   group: youtube-masterclass
@@ -69,13 +73,15 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          AI_PROVIDER: ${{ secrets.AI_PROVIDER || 'openrouter' }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           DEFAULT_PRIVACY_STATUS: ${{ secrets.DEFAULT_PRIVACY_STATUS || 'public' }}
           NODE_ENV: "production"
           TARGET_TOPIC: ${{ inputs.topic || '' }}
-          TARGET_CHAPTERS: ${{ inputs.chapters || '' }}
+          TARGET_CHAPTERS: ${{ inputs.chapters || '4' }}
         run: |
           ARGS=()
           if [ -n "$TARGET_TOPIC" ]; then
@@ -92,7 +98,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/quality-evolution-directives.json data/latest-suggestion.json || true
+          git add data/quality-evolution-directives.json data/latest-suggestion.json data/latest-masterclass.json || true
           if git diff --staged --quiet; then
             echo "No state updates to commit."
           else

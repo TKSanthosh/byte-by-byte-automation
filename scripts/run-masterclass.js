@@ -10,6 +10,7 @@ const { CredentialManager } = require('../utils/credential-manager');
 const { MasterclassGeneratorAgent } = require('../agents/masterclass-generator-agent');
 const { AIVideoGenerator } = require('../utils/ai-video-generator');
 const { PublishingSchedulingAgent } = require('../agents/publishing-scheduling-agent');
+const { saveLatestMasterclassInfo } = require('../utils/masterclass-funnel');
 const { Logger } = require('../utils/logger');
 
 const logger = new Logger('MasterclassPipeline');
@@ -23,10 +24,10 @@ function parseArgs() {
 
   for (const arg of args) {
     if (arg.startsWith('--topic=')) {
-      options.topic = arg.split('=')[1];
+      options.topic = arg.slice('--topic='.length);
     }
     if (arg.startsWith('--chapters=')) {
-      options.chapters = parseInt(arg.split('=')[1], 10);
+      options.chapters = parseInt(arg.slice('--chapters='.length), 10);
     }
   }
 
@@ -104,8 +105,10 @@ async function run() {
       'Tutorial'
     ];
 
+    const mcId = `masterclass_${Date.now()}`;
     const scheduleEntry = {
-      productionId: `masterclass_${Date.now()}`,
+      id: mcId,
+      productionId: mcId,
       publishTime: null,
       metadata: {
         seo: {
@@ -123,8 +126,24 @@ async function run() {
     // 4. Upload to YouTube
     logger.info('Uploading Masterclass to YouTube channel...');
     const uploadRes = await publishingAgent.uploadToYouTube(scheduleEntry);
-    youtubeUrl = `https://www.youtube.com/watch?v=${uploadRes.id}`;
-    console.log(chalk.green.bold(`\n✅ MASTERCLASS UPLOAD SUCCESSFUL: ${youtubeUrl}`));
+    if (uploadRes && !uploadRes.skipped && uploadRes.id) {
+      youtubeUrl = `https://www.youtube.com/watch?v=${uploadRes.id}`;
+      console.log(chalk.green.bold(`\n✅ MASTERCLASS UPLOAD SUCCESSFUL: ${youtubeUrl}`));
+      try {
+        const mcPath = saveLatestMasterclassInfo({
+          videoId: uploadRes.id,
+          url: youtubeUrl,
+          title: course.title.slice(0, 95),
+          shortTopic: course.shortTopic || course.topic,
+          publishedAt: new Date().toISOString()
+        });
+        logger.info(`Saved latest masterclass funnel link to ${mcPath}`);
+      } catch (saveErr) {
+        logger.warn(`Could not persist latest-masterclass.json: ${saveErr.message}`);
+      }
+    } else {
+      console.log(chalk.yellow(`\n⏭️  Masterclass upload skipped: ${uploadRes?.reason || 'duplicate'}`));
+    }
   } catch (err) {
     logger.error(`Masterclass execution failed: ${err.message}`, err);
     throw err;

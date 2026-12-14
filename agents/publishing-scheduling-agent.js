@@ -4,6 +4,7 @@ const fsSync = require('fs');
 const path = require('path');
 const { Logger } = require('../utils/logger');
 const { assertValidYouTubeMetadata } = require('../utils/youtube-metadata-validator');
+const { getLatestMasterclassInfo } = require('../utils/masterclass-funnel');
 
 class PublishingSchedulingAgent {
   constructor(db, credentials) {
@@ -463,11 +464,16 @@ class PublishingSchedulingAgent {
       const seriesPlan = metadata?.seriesPlan || metadata?.seo?.seriesPlan || null;
       const language = seriesPlan?.language || '';
 
-      const commentText = seriesPlan?.nextTeaser
+      let commentText = seriesPlan?.nextTeaser
         ? `Have you hit this ${language || 'production'} bottleneck before? Drop your worst prod bug below — Episode ${(seriesPlan.episode % seriesPlan.totalEpisodes) + 1} (${seriesPlan.nextTeaser}) drops next! 👇`
         : cleanTopic
           ? `Have you run into "${cleanTopic}" in production yet? Comment your stack or the gnarliest bug it caused 👇`
           : 'Which engineering bottleneck or production outage should we break down in 35 seconds next? Drop it below 👇';
+
+      const latestMasterclass = getLatestMasterclassInfo();
+      if (latestMasterclass) {
+        commentText += `\n\n🎓 Full Deep-Dive Masterclass (${latestMasterclass.shortTopic || 'Full Course'}): ${latestMasterclass.url}`;
+      }
 
       const response = await youtube.commentThreads.insert({
         part: 'snippet',
