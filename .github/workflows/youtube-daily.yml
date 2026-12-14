@@ -2,6 +2,7 @@ name: Autonomous YouTube Automation Pipeline (End-to-End Cloud)
 
 on:
   # Schedule: Runs daily at global peak viewer engagement window (14:15 UTC / 7:45 PM IST)
+  # Standalone repo: TKSanthosh/byte-by-byte-automation
   # Uses :15 minute offset to bypass top-of-the-hour GitHub Actions runner queue congestion
   schedule:
     - cron: '15 14 * * *'

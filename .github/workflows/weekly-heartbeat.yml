@@ -2,6 +2,7 @@ name: Weekly Repository Heartbeat & Keepalive
 
 on:
   # Schedule: Runs automatically every Monday at 04:15 AM UTC
+  # Standalone repo: TKSanthosh/byte-by-byte-automation
   schedule:
     - cron: '15 4 * * 1'
 
