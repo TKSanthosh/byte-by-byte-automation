@@ -57,17 +57,32 @@ jobs:
           node-version: 20
           cache: 'npm'
 
-      - name: Install System FFmpeg
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
-          ffmpeg -version
-
       - name: Install Project Dependencies
         run: npm ci
 
+      - name: Ensure FFmpeg Available
+        run: |
+          if node -e "const p=require('ffmpeg-static'); process.exit(p && require('fs').existsSync(p) ? 0 : 1)" 2>/dev/null; then
+            echo "✅ Using bundled ffmpeg-static binary"
+          else
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && ffmpeg -version
+          fi
+
+      - name: Cache Playwright Browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+
       - name: Install Playwright Chromium & System Dependencies
-        run: npx playwright install --with-deps chromium
+        run: |
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" != "true" ]; then
+            npx playwright install --with-deps chromium
+          else
+            echo "✅ Restored Playwright Chromium from cache"
+            npx playwright install-deps chromium
+          fi
 
       # ── Phase 1: Real-Time Tech Trend Scout & AI Blueprint Formulation ──
       - name: Scout Real-Time Tech Trends & Channel Analytics
