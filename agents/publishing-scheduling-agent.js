@@ -348,6 +348,13 @@ class PublishingSchedulingAgent {
     // Automatically categorize in technology playlist (Python, Java, TypeScript, etc.)
     await this.categorizeInPlaylist(videoId, safeMetadata.title, safeMetadata.tags);
 
+    // Best-effort pinned-style engagement question comment to spark comments & Shorts algorithm boost
+    await this.postEngagementComment(this.youtube, videoId, {
+      ...metadata,
+      seo: safeMetadata,
+      title: safeMetadata.title
+    });
+
     // Auto-delete local media assets post-upload to preserve disk space
     await this.cleanupLocalMediaAssets(scheduleEntry);
 
@@ -434,6 +441,54 @@ class PublishingSchedulingAgent {
       this.logger.info(`Successfully added video ${videoId} to playlist "${targetPlaylistTitle}"`);
     } catch (err) {
       this.logger.warn(`Could not add video to playlist: ${err.message}`);
+    }
+  }
+
+  /**
+   * Post a best-effort pinned-style engagement question comment on the uploaded video.
+   * Wrapped in try/catch so insufficient OAuth scope (403) or quota limits never break uploads.
+   */
+  async postEngagementComment(youtube, videoId, metadata = {}) {
+    if (!youtube || !youtube.commentThreads || typeof youtube.commentThreads.insert !== 'function' || !videoId) {
+      return null;
+    }
+
+    try {
+      const rawTitle = String(metadata?.seo?.title || metadata?.title || '').trim();
+      const cleanTopic = rawTitle
+        .replace(/^\s*\[[^\]]+\]\s*/g, '')
+        .replace(/#shorts/gi, '')
+        .replace(/\(Series\s*#\d+\)/gi, '')
+        .trim();
+      const seriesPlan = metadata?.seriesPlan || metadata?.seo?.seriesPlan || null;
+      const language = seriesPlan?.language || '';
+
+      const commentText = seriesPlan?.nextTeaser
+        ? `Have you hit this ${language || 'production'} bottleneck before? Drop your worst prod bug below — Episode ${(seriesPlan.episode % seriesPlan.totalEpisodes) + 1} (${seriesPlan.nextTeaser}) drops next! 👇`
+        : cleanTopic
+          ? `Have you run into "${cleanTopic}" in production yet? Comment your stack or the gnarliest bug it caused 👇`
+          : 'Which engineering bottleneck or production outage should we break down in 35 seconds next? Drop it below 👇';
+
+      const response = await youtube.commentThreads.insert({
+        part: 'snippet',
+        requestBody: {
+          snippet: {
+            videoId,
+            topLevelComment: {
+              snippet: {
+                textOriginal: commentText
+              }
+            }
+          }
+        }
+      });
+
+      const commentId = response?.data?.id || null;
+      this.logger.info(`Posted engagement question comment on video ${videoId}${commentId ? ` (${commentId})` : ''}`);
+      return response?.data || null;
+    } catch (error) {
+      this.logger.warn(`Best-effort engagement comment skipped for ${videoId}: ${error.message}`);
+      return null;
     }
   }
 

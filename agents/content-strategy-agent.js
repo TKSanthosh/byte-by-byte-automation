@@ -310,9 +310,10 @@ class ContentStrategyAgent {
   async generateAutonomousPlanWithAI(channelStrategy, research, targetCount) {
     if (!this.aiTextService.isAvailable()) return [];
     const prompt = `You are the strategy lead for an autonomous YouTube channel.
-Turn the channel strategy and the supplied research signals into a focused content plan.
+Turn the channel strategy and the supplied research signals into a focused, high-CTR content plan.
+Bias titles/topics and angles toward proven high-CTR developer formats ("Stop Doing X", "Why X Breaks at Scale", "X vs Y in 35s") with immediate <1.5s pattern-interrupt hooks (no slow history intros).
 Return only a valid JSON array with exactly ${targetCount} items using this shape:
-[{"topic":"specific video topic","pillar":"one exact content pillar from the supplied strategy","angle":"distinct audience-relevant angle","rationale":"why this advances the channel objective using the supplied evidence","format":"explainer|tutorial|list|review|story","length":"short|medium|long","sourceUrls":["exact URL from the supplied source catalog"]}]
+[{"topic":"specific high-CTR video topic","pillar":"one exact content pillar from the supplied strategy","angle":"scroll-stopping <1.5s hook angle (e.g. outage stakes, myth-busting, or benchmark)","rationale":"why this advances the channel objective using the supplied evidence","format":"explainer|tutorial|list|review|story","length":"short|medium|long","sourceUrls":["exact URL from the supplied source catalog"]}]
 
 Channel objective: ${channelStrategy.objective}
 Audience: ${channelStrategy.audience}
@@ -354,7 +355,7 @@ Do not invent trend data, statistics, sources, URLs, or factual claims. Use only
     return candidates.slice(0, targetCount).map((topic, index) => ({
       topic,
       pillar: pillars.find(pillar => topic.toLowerCase().includes(String(pillar).toLowerCase())) || pillars[index % Math.max(1, pillars.length)] || '',
-      angle: `${topic} through the lens of ${channelStrategy.value_proposition || channelStrategy.objective}`,
+      angle: `Why ${topic} Breaks at Scale (${channelStrategy.value_proposition || channelStrategy.objective})`,
       rationale: readableSignals.includes(topic)
         ? 'Matches a current YouTube or configured competitor signal and fits the channel strategy.'
         : research.approvedLearnings.length
@@ -411,18 +412,23 @@ Do not invent trend data, statistics, sources, URLs, or factual claims. Use only
       }
     } catch (_e) {}
 
-    const prompt = `You are selecting a YouTube Shorts content strategy focused on the whole spectrum of Computer Science, Software Engineering, Programming History & Lore, Data Structures & Algorithms (DSA), System Design, and Core Systems.
+    const prompt = `You are selecting a viral YouTube Shorts content strategy focused on Computer Science, Software Engineering, Data Structures & Algorithms (DSA), System Design, and Core Systems.
+Bias topics and angles toward high-CTR developer formats:
+- "Stop Doing X" (anti-pattern / hidden memory leak / subtle prod bug)
+- "Why X Breaks at Scale" (2 AM production outage / lock contention / O(N^2) blowup)
+- "X vs Y in 35s" (concrete latency, throughput, or cache-line benchmark)
+
 Return only valid JSON with this exact shape:
 {
-  "topic": "specific Computer Science concept, algorithm, lore milestone, or architectural pattern (e.g., How Hash Tables Resolve Collisions, Why Quicksort Beats Mergesort on Cache Lines, Dennis Ritchie & Bell Labs C Revolution, Tony Hoare's Billion Dollar Null Pointer Mistake, The Python GIL Explained, Observer vs Pub-Sub Pattern, B-Trees vs LSM Trees)",
-  "angle": "in-depth 3-minute practical breakdown explaining the concept from historical origin or struggle to core DSA mechanics, real code, and senior takeaway",
+  "topic": "punchy high-CTR Computer Science Short topic (e.g., Stop Using Singleton Pattern in Prod, Why Quicksort Beats Mergesort on Cache Lines, B-Trees vs LSM Trees in 35s, Why Hash Tables Break at 90% Load Factor, Stop Using Unbuffered Go Channels Blindly)",
+  "angle": "immediate <1.5s pattern-interrupt hook angle (outage stakes, contrarian myth-buster, or X vs Y benchmark) explainable in 32-42 seconds with real code and a senior takeaway",
   "targetAudience": "software engineers, computer science students, developers, tech enthusiasts",
   "contentType": "Tutorial",
-  "keywords": ["Computer Science", "DSA", "programming", "software engineering", "coding lore"]
+  "keywords": ["Computer Science", "DSA", "programming", "software engineering", "system design"]
 }
 
 Requested topic: ${requestedTopic || 'none'}
-Channel niche: The Entire World of Computer Science — Programming History & Lore, Data Structures & Algorithms (DSA), Design Patterns, System Architecture, Compilers & Low-Level Systems. Must be concrete, intellectually captivating, and explainable in 3 minutes with real code or diagrams and developer humor. Zero generic fluff.
+Channel niche: High-Velocity Computer Science & Systems Engineering Shorts — real production failures, DSA mechanics, System Architecture, and low-level internals explainable in 32-42 seconds with crisp code or diagrams. Zero generic fluff or slow "Computing history..." intros.
 
 CRITICAL ANTI-DUPLICATION RULE:
 Do NOT select, repeat, or closely replicate any of these recent channel topics:
@@ -505,75 +511,57 @@ Pick an entirely fresh, exciting, unaddressed Computer Science concept!`;
 
   getEvergreenFallbackTopics() {
     return [
-      // 1. Programming History & Lore (Captivating story hooks & historic bugs)
-      'Dennis Ritchie & Bell Labs: How C and UNIX Changed Computing Forever',
-      'Brendan Eich Created JavaScript in 10 Days: The Lore & Quirks Explained',
-      'Linus Torvalds Created Git in 2 Weeks: The Architecture Born from Rage',
-      'Tony Hoare and the Billion Dollar Mistake: Why Null Pointers Exist',
-      'The $125M Mars Climate Orbiter Metric Bug: Unit Conversion in Code',
-      'Grace Hopper & The First Computer Bug: How a Real Moth Made History',
-      'Margaret Hamilton & Apollo 11: How Priority Scheduling Saved the Moon Landing',
-      'Fast Inverse Square Root: The 0x5f3759df Magic Number in Quake III',
-      'The Y2K Bug Explained: How Cobol Programmers Saved the Modern World',
-      'Why 404 Not Found Exists: Tim Berners-Lee & The History of HTTP Statuses',
+      // 1. High-CTR Developer Anti-Patterns & Scale Failures
+      'Stop Using Singleton Pattern in Production Services',
+      'Why N+1 Queries Break Databases at Scale',
+      'B-Trees vs LSM Trees in 35s: Write Speed Secrets',
+      'Why Quicksort Beats Mergesort on CPU Cache Lines',
+      'Stop Using Unbuffered Go Channels Without Timeouts',
+      'Why Hash Tables Stall at 90% Load Factor',
+      'Stop Ignoring Docker Multi-Stage Builds (90% Smaller Images)',
+      'Why Python GIL Breaks CPU-Bound Multi-Threading',
+      'Linux Epoll vs Select in 35s: How Nginx Hits 100K Connections',
+      'Why Connection Pool Leaks Take Down Production APIs',
 
-      // 2. Data Structures & Algorithms (Deep mental models & Big-O mechanics)
-      'How Hash Tables Resolve Collisions: Separate Chaining vs Open Addressing',
-      'Why Quicksort Beats Mergesort in Practice: CPU L1/L2 Cache Lines',
-      'B-Trees vs LSM Trees: Why Modern Databases Abandoned Binary Search Trees',
-      'Bloom Filters Explained: Probabilistic O(1) Lookups in Redis & Cassandra',
-      'Trie Data Structure: How Google Autocomplete Searches Millions of Words in O(k)',
-      'LRU Cache in O(1): Combining Doubly Linked Lists with Hash Maps',
-      'Consistent Hashing in Distributed Systems: Ring Topology Explained',
-      'Sliding Window Algorithm: Turning O(N²) Nested Loops Into O(N) Speed',
-      'Two Pointer Technique: Solving Array & Linked List Problems in O(N)',
-      'Graph Traversal: Breadth-First Search (BFS) vs Depth-First Search (DFS)',
+      // 2. Data Structures & Algorithms (High-CTR Mental Models & Benchmarks)
+      'Bloom Filters vs Hash Sets in 35s: O(1) Memory Tricks',
+      'Why Consistent Hashing Stops Cache Stampedes at Scale',
+      'Sliding Window vs Nested Loops: 1000x Speedup in 35s',
+      'LRU Cache in O(1): Doubly Linked List + Hash Map',
+      'Trie vs Hash Map: How Autocomplete Searches Millions of Words',
+      'BFS vs DFS in 35s: When Recursion Blows Your Stack',
+      'Fast Inverse Square Root: The 0x5f3759df Hack Explained',
 
-      // 3. Software Engineering Design Patterns & System Architecture
-      'Observer Pattern vs Pub-Sub: The Critical Event-Driven Difference',
-      'Strategy Pattern: How to Permanently Kill Ugly Nested If-Else Ladders',
-      'Factory Method vs Abstract Factory: When and Why to Use Each',
-      'Circuit Breaker Pattern: Stopping Cascading Outages in Microservices',
-      'Singleton Pattern: Why Senior Engineers Hate It and When It is Valid',
-      'Saga Pattern: Orchestrating Distributed Transactions Without 2PC',
-      'CQRS Pattern: Separating Read and Write Models for Massive Scalability',
-      'API Rate Limiting: Token Bucket vs Leaky Bucket Algorithms',
-      'Idempotent APIs: How to Prevent Double Charges and Duplicate Requests',
-      'Distributed Caching: Cache-Aside vs Write-Through vs Write-Back',
+      // 3. Distributed Systems & Production Outage Patterns
+      'Circuit Breaker Pattern: Stopping Cascading Microservice Outages',
+      'Why Non-Idempotent APIs Cause Double Charges at Scale',
+      'Observer vs Pub-Sub in 35s: The Hidden Coupling Trap',
+      'Cache-Aside vs Write-Through: Why Stale Reads Happen',
+      'Token Bucket vs Leaky Bucket: API Rate Limiting in 35s',
+      'Saga Pattern: Distributed Transactions Without 2-Phase Lockups',
+      'CQRS Pattern: Separating Reads and Writes Under Heavy Load',
 
-      // 4. Core Systems, Compilers & Low-Level Computer Science
-      'Memory Management: Stack vs Heap Allocation & Pointer Dereferencing',
-      'How Compilers Work Under the Hood: Lexing, Parsing, and Abstract Syntax Trees',
-      'Virtual Memory & Page Tables: How Operating Systems Protect Memory',
-      'The Python GIL Explained: Why Multi-Threading Is Not Truly Parallel',
-      'Concurrency: Race Conditions, Deadlocks, and Mutex Locks Demystified',
-      'CPU Cache Lines & False Sharing: Low-Latency Optimization Secrets',
-      'Garbage Collection Internals: Mark-and-Sweep vs Generational GC',
-      'Linux Process Signals: Graceful Shutdown with SIGTERM in Docker',
-      'Linux Epoll vs Select: How Nginx and Node.js Handle 100K Connections',
-      'TCP 3-Way Handshake & Connection Teardown: Network Packets Traced',
-      'TLS / SSL Handshake: How Asymmetric & Symmetric Encryption Secures The Web',
-      'Database Indexing Under the Hood: B-Trees vs Hash Indexes',
-      'PostgreSQL MVCC: How Vacuuming Prevents Catastrophic Table Bloat',
-      'Database Connection Pooling: Preventing Connection Leaks & Exhaustion',
-      'Database ACID Transactions and Isolation Levels Explained',
-      'Kafka Partitioning & Consumer Groups: Parallel Processing Explained',
-      'Docker Multi-Stage Builds: Slash Container Image Sizes by 90%',
-      'Kubernetes Pod Lifecycle & Health Probes Explained'
+      // 4. Low-Level Runtime, Memory & Database Internals
+      'Stack vs Heap Memory in 35s: Why Allocations Slow You Down',
+      'False Sharing on CPU Cache Lines: The Invisible Thread Bottleneck',
+      'PostgreSQL MVCC: Why Long Transactions Bloat Your Tables',
+      'Stop Leaking Goroutines: Context Cancellation Done Right',
+      'Why SIGTERM Matters: Zero-Downtime Docker Shutdowns',
+      'TLS Handshake vs TCP 3-Way Handshake in 35s',
+      'Mark-and-Sweep vs Generational GC: Stopping 500ms Pauses',
+      'Tony Hoare Null Pointer Mistake: Why One Type Bug Costs Billions'
     ];
   }
 
   async generateAngle(topic) {
-    // Generate unique angle for the topic
+    // High-CTR developer hook angles for Shorts and deep dives
     const angles = [
-      `The Ultimate Guide to ${topic}`,
-      `${topic}: What Nobody Is Telling You`,
-      `How ${topic} Will Change Everything in ${new Date().getFullYear()}`,
-      `The Hidden Truth About ${topic}`,
-      `${topic} Explained in 5 Minutes`,
-      `Why ${topic} Is More Important Than You Think`,
-      `${topic}: Expert Secrets Revealed`,
-      `The Complete ${topic} Tutorial for Beginners`
+      `Stop Doing ${topic} Wrong in Production`,
+      `Why ${topic} Breaks at Scale (And the Fix)`,
+      `${topic} in 35s: Speed & Memory Breakdown`,
+      `The Silent Production Outage Hidden Inside ${topic}`,
+      `${topic} vs Naive Code: The 10x Latency Gap`,
+      `Why 90% of Developers Misuse ${topic}`
     ];
 
     return angles[Math.floor(Math.random() * angles.length)];

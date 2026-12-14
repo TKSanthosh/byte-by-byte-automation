@@ -53,37 +53,43 @@ class SEOOptimizerAgent {
       description = String(description || '').trim();
       tags = Array.isArray(tags) ? tags.map(t => String(t || '').trim()).filter(Boolean) : [];
 
-      // Series Alignment: Inject series roadmap, episode numbering, and cliffhanger links
+      // Keep high-CTR curiosity hook at the front (<= 68 chars) and place series/Shorts tags cleanly at the end
+      title = this.buildShortsTitle({
+        candidateTitle: title,
+        aiTitle: aiSEO?.title,
+        scriptTitle: script.title,
+        seriesPlan: strategy.seriesPlan
+      });
+
+      // Series Alignment: Inject series roadmap, episode numbering, and cliffhanger links in description/tags
       if (strategy.seriesPlan) {
         const sp = strategy.seriesPlan;
-        title = `[${sp.seriesBadge} #${sp.episode}] ${sp.topic}`;
         const nextEpNum = (sp.episode % sp.totalEpisodes) + 1;
         const seriesHeader = `⚡ Part ${sp.episode} of the ${sp.seriesName} (${sp.episode}/${sp.totalEpisodes})\n👉 Follow & Subscribe for Episode ${nextEpNum} tomorrow: ${sp.nextTeaser}\n\n`;
         description = `${seriesHeader}${description}`;
-        const seriesTags = [sp.language, `${sp.language}Tutorial`, `${sp.language}Developer`, `${sp.language}Masterclass`];
+        const seriesTags = [sp.language, `${sp.language}Tutorial`, `${sp.language}Developer`, `${sp.language}Masterclass`].filter(Boolean);
         for (const st of seriesTags) {
           if (!tags.includes(st)) tags.push(st);
         }
       }
-      
-      // Operator Directive: ALL videos must be strictly uploaded to the SHORTS section
-      if (!title.toLowerCase().includes('#shorts')) {
-        title = `${title.slice(0, 90)} #Shorts`;
-      }
 
-      // Generate rich high-visibility tech hashtags
+      // Generate focused high-intent tech hashtags (3-5 tags)
       const hashtags = await this.generateHashtags(strategy);
       const hashtagsBlock = hashtags.join(' ');
-      if (!description.includes('#Shorts')) {
+      if (!description.toLowerCase().includes('#shorts')) {
         description = `${description.trim()}\n\n${hashtagsBlock}`;
       }
 
       const coreTags = [
-        'Shorts', 'Reels', 'TechShorts', 'Tech', 'Coding', 'SoftwareEngineering',
-        'ComputerScience', 'SystemDesign', 'Algorithms', 'Developer', 'Programming'
+        'Shorts', 'Tech', 'Programming', 'SoftwareEngineering',
+        'ComputerScience', 'SystemDesign', 'Developer', 'Coding'
       ];
+      let currentTagLen = tags.reduce((acc, t) => acc + t.length + 1, 0);
       for (const ct of coreTags) {
-        if (!tags.includes(ct)) tags.push(ct);
+        if (!tags.includes(ct) && currentTagLen + ct.length + 1 <= 450) {
+          tags.push(ct);
+          currentTagLen += ct.length + 1;
+        }
       }
       
       // Create chapters/timestamps
@@ -124,27 +130,74 @@ class SEOOptimizerAgent {
     }
   }
 
+  stripSeriesPrefix(text = '') {
+    return String(text || '').replace(/^\s*\[[^\]]+#\d+\]\s*/i, '').trim();
+  }
+
+  truncateAtWordBoundary(text = '', maxLength = 68) {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (clean.length <= maxLength) return clean;
+    const sliced = clean.slice(0, maxLength);
+    const lastSpace = sliced.lastIndexOf(' ');
+    return (lastSpace > Math.floor(maxLength * 0.5) ? sliced.slice(0, lastSpace) : sliced).trim();
+  }
+
+  isCuriosityTitle(title = '') {
+    return /\b(why|stop|how|vs|never|secret|bug|trap|break|breaks|mistake|fail|fails|faster|slower|killed|hidden)\b|[?!]/i.test(title);
+  }
+
+  buildShortsTitle({ candidateTitle = '', aiTitle = '', scriptTitle = '', seriesPlan = null } = {}) {
+    const cleanAi = this.stripSeriesPrefix(aiTitle).replace(/#shorts/gi, '').replace(/\(Series\s*#\d+\)/gi, '').trim();
+    const cleanCandidate = this.stripSeriesPrefix(candidateTitle).replace(/#shorts/gi, '').replace(/\(Series\s*#\d+\)/gi, '').trim();
+    const cleanScript = this.stripSeriesPrefix(scriptTitle).replace(/#shorts/gi, '').replace(/\(Series\s*#\d+\)/gi, '').trim();
+
+    let hook = cleanAi || cleanCandidate || cleanScript;
+    if (seriesPlan) {
+      const hasPunchyTitle = Boolean(cleanAi) || (Boolean(cleanCandidate) && this.isCuriosityTitle(cleanCandidate));
+      if (!hasPunchyTitle) {
+        hook = cleanCandidate || String(seriesPlan.problemHeadline || seriesPlan.topic || '').trim();
+      }
+      if (!hook) {
+        hook = String(seriesPlan.topic || 'Technical Masterclass').trim();
+      }
+    }
+
+    hook = this.truncateAtWordBoundary(hook || 'Technical Masterclass', 68);
+
+    const suffixParts = [];
+    if (seriesPlan?.episode) {
+      suffixParts.push(`(Series #${seriesPlan.episode})`);
+    }
+    suffixParts.push('#Shorts');
+
+    const suffix = suffixParts.join(' ');
+    const maxHookLen = Math.min(68, Math.max(20, 100 - suffix.length - 1));
+    const fittedHook = this.truncateAtWordBoundary(hook, maxHookLen);
+    return `${fittedHook} ${suffix}`.slice(0, 100).trim();
+  }
+
   async generateSEOWithAI(script, strategy) {
     if (!this.aiTextService.isAvailable()) {
       this.logger.info('Using template SEO optimization because no AI text provider is configured');
       return null;
     }
 
-    const prompt = `You are optimizing YouTube metadata.
+    const cleanInputTitle = this.stripSeriesPrefix(script.title);
+    const prompt = `You are optimizing YouTube Shorts metadata for maximum Viewed-vs-Swiped-Away and click-through rate.
 Return only valid JSON with this exact shape:
 {
-  "title": "SEO title under 100 characters",
-  "description": "YouTube description with useful summary and timestamps if relevant",
+  "title": "High-CTR curiosity-hook Shorts title <= 68 characters (NO [SERIES #N] bracket prefixes, NO #Shorts suffix)",
+  "description": "Concise YouTube Shorts description with key takeaway and 3-5 focused hashtags",
   "tags": ["tag"]
 }
 
-Video title: ${script.title}
+Video title: ${cleanInputTitle}
 Topic: ${strategy.topic}
 Angle: ${strategy.angle}
 Content type: ${strategy.contentType}
 Target audience: ${strategy.targetAudience}
 Keywords: ${(strategy.keywords || []).join(', ')}
-Keep tags under YouTube's 500 character total guidance. Avoid fabricated statistics and unsupported claims.`;
+Rules: Start title with a punchy curiosity hook (e.g. "Why X Breaks at Scale", "Stop Doing X", "X vs Y in 35s"). Never put bracket badges like [JAVA #1] at the front. Keep tags under YouTube's 450 character total guidance. Avoid fabricated statistics and unsupported claims.`;
 
     try {
       const response = await this.aiTextService.generateText(prompt, {
@@ -191,41 +244,19 @@ Keep tags under YouTube's 500 character total guidance. Avoid fabricated statist
     return uniqueTags;
   }
   async optimizeTitle(originalTitle, strategy) {
-    // YouTube title limit: 100 characters, optimal: 60-70
-    let optimizedTitle = originalTitle;
-    
-    // Add power words if not present
-    const powerWords = ['Ultimate', 'Complete', 'Essential', 'Proven', 'Secret', 'Amazing', 'Powerful'];
-    const hasPowerWord = powerWords.some(word => 
-      originalTitle.toLowerCase().includes(word.toLowerCase())
-    );
-    
-    if (!hasPowerWord && originalTitle.length < 60) {
-      const randomPowerWord = powerWords[Math.floor(Math.random() * powerWords.length)];
-      optimizedTitle = `${randomPowerWord} ${originalTitle}`;
+    // Shorts curiosity hook target: <= 68 characters before (Series #N) #Shorts
+    let optimizedTitle = this.stripSeriesPrefix(originalTitle || strategy?.topic || 'Technical Masterclass');
+
+    if (!this.isCuriosityTitle(optimizedTitle) && optimizedTitle.length < 48) {
+      optimizedTitle = `Why ${optimizedTitle} Matters at Scale`;
     }
-    
-    // Add year if relevant and not present
-    const currentYear = new Date().getFullYear();
-    if (!optimizedTitle.includes(currentYear.toString()) && optimizedTitle.length < 70) {
-      optimizedTitle = `${optimizedTitle} (${currentYear})`;
+
+    const primaryKeyword = strategy.keywords?.[0];
+    if (primaryKeyword && !optimizedTitle.toLowerCase().includes(primaryKeyword.toLowerCase()) && optimizedTitle.length + primaryKeyword.length + 3 <= 68) {
+      optimizedTitle = `${optimizedTitle} (${primaryKeyword})`;
     }
-    
-    // Ensure primary keyword is in title
-    const primaryKeyword = strategy.keywords[0];
-    if (primaryKeyword && !optimizedTitle.toLowerCase().includes(primaryKeyword.toLowerCase())) {
-      optimizedTitle = `${optimizedTitle} - ${primaryKeyword}`;
-    }
-    
-    // Truncate if too long
-    if (optimizedTitle.length > 100) {
-      optimizedTitle = optimizedTitle.substring(0, 97) + '...';
-    }
-    
-    // Capitalize properly
-    optimizedTitle = this.titleCase(optimizedTitle);
-    
-    return optimizedTitle;
+
+    return this.truncateAtWordBoundary(optimizedTitle, 68);
   }
 
   titleCase(str) {
@@ -279,7 +310,7 @@ Keep tags under YouTube's 500 character total guidance. Avoid fabricated statist
 
     description += `📌 Save this Short for System Design and Coding Interviews!\n\n`;
 
-    // High-visibility developer hashtags (25+ tags)
+    // Focused high-intent developer hashtags (3-5 tags max)
     const hashtags = await this.generateHashtags(strategy);
     description += `${hashtags.join(' ')}\n`;
 
@@ -435,39 +466,38 @@ Keep tags under YouTube's 500 character total guidance. Avoid fabricated statist
     return scoredTags.map(item => item.tag);
   }
 
-  async generateHashtags(strategy) {
-    const rawTopic = (strategy.topic || 'ComputerScience')
+  async generateHashtags(strategy = {}) {
+    const rawTopic = String(strategy.topic || 'ComputerScience')
       .replace(/[^a-zA-Z0-9]/g, '')
       .slice(0, 25);
-    const trendingTags = [
-      `#${rawTopic}`,
+    const rawLang = String(strategy.seriesPlan?.language || '')
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .slice(0, 20);
+    const keywordTags = (Array.isArray(strategy.keywords) ? strategy.keywords : [])
+      .map(k => String(k || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 25))
+      .filter(k => k.length >= 2);
+
+    const candidates = [
       '#Shorts',
-      '#Reels',
-      '#ComputerScience',
-      '#SoftwareEngineering',
-      '#SystemDesign',
-      '#Programming',
-      '#Coding',
-      '#WebDevelopment',
-      '#Backend',
-      '#Algorithms',
-      '#DSA',
       '#Tech',
-      '#Developer',
-      '#Fireship',
-      '#ByteByteGo',
-      '#JavaScriptMastery',
-      '#TechTrends',
-      '#FullStack',
-      '#Python',
-      '#JavaScript',
-      '#CodingLife',
-      '#SoftwareEngineer',
-      '#DevCommunity',
-      '#LearnToCode',
-      '#TechEducation'
-    ];
-    return Array.from(new Set(trendingTags));
+      '#Programming',
+      rawLang ? `#${rawLang}` : null,
+      rawTopic ? `#${rawTopic}` : null,
+      ...keywordTags.map(k => `#${k}`),
+      '#SoftwareEngineering',
+      '#Coding'
+    ].filter(Boolean);
+
+    const focused = [];
+    const seen = new Set();
+    for (const tag of candidates) {
+      const key = tag.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      focused.push(tag);
+      if (focused.length >= 5) break;
+    }
+    return focused;
   }
 
   async generateChapters(script) {

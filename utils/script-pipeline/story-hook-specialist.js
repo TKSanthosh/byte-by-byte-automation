@@ -8,27 +8,31 @@ class StoryHookSpecialist {
 
   async generateHooks(topic, research, audience) {
     this.logger.info(`Crafting high-retention curiosity hooks for: "${topic}"`);
-    const prompt = `You are a YouTube Retention Expert and Master Storyteller.
+    const prompt = `You are a YouTube Shorts Retention Expert and Master Tech Storyteller optimizing Viewed-vs-Swiped-Away (>80%) and >100% loop retention.
 Topic: "${topic}"
 Audience Questions: ${JSON.stringify(audience.questionsNaturallyAsked)}
 
 RULES FOR HOOKS:
-- ABSOLUTELY NO generic greetings like "Hello everyone, welcome back to the channel", "In this video we will discuss...", "Today I am going to show you..."
-- ANTI-OVERPROMISING MANDATE: The hook MUST focus strictly on ONE singular, specific technical problem or mechanism that will be 100% taught and resolved in this video. NEVER promise a wide multi-topic curriculum (e.g. do not say "we will cover orchestration, networking, storage, and secrets"). If the topic is broad, scope it strictly as Part 1 for that singular piece.
-- The opening 5-15 seconds must hook curiosity IMMEDIATELY with an unexpected insight, a critical bug, an invisible mechanism, or a thought-provoking challenge.
+- IMMEDIATE <1.5s PATTERN-INTERRUPT: The very first 5 to 8 spoken words (<1.5 seconds) MUST trigger a scroll-stop using one of:
+  1. Contrarian myth-busting ("Stop using X...", "Everything you know about X breaks...")
+  2. Production outage stakes ("One missed X just crashed checkout for 40 minutes...")
+  3. Concrete X vs Y speed/memory benchmark ("X runs 10x faster than Y—here is the exact reason...")
+- EXPLICITLY BANNED SLOW INTROS: NEVER start with "Computing history...", "In this video", "Have you ever wondered", "Hello everyone", "Welcome back", "Today I am going to show you", or "Let's dive into".
+- ANTI-OVERPROMISING MANDATE: The hook MUST focus strictly on ONE singular, specific technical problem or mechanism that will be 100% taught and resolved in this Short. NEVER promise a wide multi-topic curriculum.
+- Keep each hook crisp and spoken-first (12-18 words max) so it lands in under 5 seconds total.
 - Create 4 distinct hook archetypes:
-  1. The "Invisible Mechanism" hook (Revealing what happens behind the scenes)
-  2. The "Fatal Mistake / Gotcha" hook (A mistake 90% of developers make)
-  3. The "Paradox / Curiosity Gap" hook (Counter-intuitive technical reality)
-  4. The "Under the Hood Breakdown" hook (Deconstructing how a massive system works)
+  1. The "Contrarian Myth-Buster" hook (Calls out a costly developer habit or false assumption)
+  2. The "Production Outage Stakes" hook (2 AM outage, latency spike, or memory crash)
+  3. The "X vs Y Speed Benchmark" hook (Head-to-head latency, memory, or Big-O contrast)
+  4. The "Invisible Mechanism" hook (Revealing what the CPU, runtime, or kernel actually does)
 
 Provide a JSON response:
 {
   "hooks": [
-    { "type": "invisible_mechanism", "text": "exact spoken opening sentence", "visualCue": "what viewer sees on screen during this sentence", "curiosityScore": 95 },
-    { "type": "fatal_mistake", "text": "exact spoken opening sentence", "visualCue": "what viewer sees on screen during this sentence", "curiosityScore": 93 },
-    { "type": "paradox", "text": "exact spoken opening sentence", "visualCue": "what viewer sees on screen during this sentence", "curiosityScore": 91 },
-    { "type": "under_the_hood", "text": "exact spoken opening sentence", "visualCue": "what viewer sees on screen during this sentence", "curiosityScore": 94 }
+    { "type": "contrarian_myth", "text": "exact spoken opening sentence (<1.5s pattern-interrupt)", "visualCue": "what viewer sees on screen during this sentence", "curiosityScore": 96 },
+    { "type": "production_outage", "text": "exact spoken opening sentence (<1.5s pattern-interrupt)", "visualCue": "what viewer sees on screen during this sentence", "curiosityScore": 95 },
+    { "type": "speed_benchmark", "text": "exact spoken opening sentence (<1.5s pattern-interrupt)", "visualCue": "what viewer sees on screen during this sentence", "curiosityScore": 94 },
+    { "type": "invisible_mechanism", "text": "exact spoken opening sentence (<1.5s pattern-interrupt)", "visualCue": "what viewer sees on screen during this sentence", "curiosityScore": 93 }
   ],
   "recommendedHookIndex": 0
 }
@@ -40,8 +44,8 @@ Respond strictly with valid JSON.`;
     } catch (err) {
       return {
         hooks: [
-          { type: 'invisible_mechanism', text: `Every time your software processes data, decisions happen in microseconds that can either run smoothly or crash your entire server. But who actually decides what runs first?`, visualCue: 'Animated request packet moving across architecture nodes', curiosityScore: 95 },
-          { type: 'fatal_mistake', text: `Most developers write code that works in testing, but silently leaks memory and collapses under production traffic. Here is the exact gotcha—and how to prevent it.`, visualCue: 'Memory graph spiking into red overflow', curiosityScore: 92 }
+          { type: 'production_outage', text: `Stop trusting ${topic} defaults—one silent bottleneck can stall production traffic in milliseconds.`, visualCue: 'Latency graph spiking red with failing request counter', curiosityScore: 95 },
+          { type: 'contrarian_myth', text: `Most developers misuse ${topic} in production until memory leaks crash the cluster. Here is the exact fix.`, visualCue: 'Side-by-side failing vs fixed architecture flow', curiosityScore: 93 }
         ],
         recommendedHookIndex: 0
       };
