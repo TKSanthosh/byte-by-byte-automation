@@ -213,7 +213,7 @@ class IntelligenceMicroservice {
      */
     this.app.post('/api/github/sync', async (_req, res) => {
       try {
-        const githubRawUrl = 'https://raw.githubusercontent.com/TKSanthosh/youtube-automation-agent/main/data/ai-content-suggestions.json';
+        const githubRawUrl = 'https://raw.githubusercontent.com/TKSanthosh/byte-by-byte-automation/master/data/ai-content-suggestions.json';
         this.logger.info(`🌐 Pulling latest AI suggestions from GitHub: ${githubRawUrl}`);
         const resp = await axios.get(githubRawUrl, { timeout: 6000 });
         const data = resp.data;

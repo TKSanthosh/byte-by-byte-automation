@@ -123,14 +123,15 @@ async function main() {
           }
 
           // Sync to GitHub Secrets automatically via gh CLI
+          const targetRepo = process.env.GITHUB_REPOSITORY || 'TKSanthosh/byte-by-byte-automation';
           try {
             console.log(chalk.cyan('🔄 Syncing fresh token directly to GitHub Secrets...'));
-            execSync(`gh secret set YOUTUBE_REFRESH_TOKEN -b "${refreshToken}" --repo TKSanthosh/youtube-automation-agent`, { stdio: 'inherit' });
+            execSync(`gh secret set YOUTUBE_REFRESH_TOKEN -b "${refreshToken}" --repo ${targetRepo}`, { stdio: 'inherit' });
             console.log(chalk.green.bold('✅ GitHub Secret YOUTUBE_REFRESH_TOKEN successfully updated!'));
           } catch (ghErr) {
             console.log(chalk.yellow(`\nNotice: Could not automatically run gh secret set: ${ghErr.message}`));
             console.log(chalk.white('Run this command manually:'));
-            console.log(chalk.cyan(`gh secret set YOUTUBE_REFRESH_TOKEN -b "${refreshToken}" --repo TKSanthosh/youtube-automation-agent`));
+            console.log(chalk.cyan(`gh secret set YOUTUBE_REFRESH_TOKEN -b "${refreshToken}" --repo ${targetRepo}`));
           }
 
           console.log(chalk.cyan.bold('\n📌 CRITICAL: HOW TO PREVENT EXPIRATION EVER AGAIN (INFINITE UPLOADS):'));

@@ -354,7 +354,7 @@ async function run() {
           console.log(chalk.white(`1. Open Google Cloud Console: https://console.cloud.google.com/apis/credentials/consent`));
           console.log(chalk.white(`2. Under "Publishing status", click "PUBLISH APP" -> "Confirm" to switch to "In production".`));
           console.log(chalk.white(`3. Run: node scripts/refresh-youtube-auth.js to generate a permanent refresh token.`));
-          console.log(chalk.white(`4. Sync the new token: gh secret set YOUTUBE_REFRESH_TOKEN -b "<token>" --repo TKSanthosh/youtube-automation-agent\n`));
+          console.log(chalk.white(`4. Sync the new token: gh secret set YOUTUBE_REFRESH_TOKEN -b "<token>" --repo ${process.env.GITHUB_REPOSITORY || 'TKSanthosh/byte-by-byte-automation'}\n`));
           results.push({
             title: script.title,
             status: `ERROR: invalid_grant (OAuth Token Expired - Needs Renewal)`,

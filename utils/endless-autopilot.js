@@ -297,7 +297,7 @@ class EndlessAutoPilot {
 
     // 4. Check Remote GitHub Raw Feed (Real-Time Cloud Communication)
     try {
-      const githubRawUrl = 'https://raw.githubusercontent.com/TKSanthosh/youtube-automation-agent/main/data/latest-suggestion.json';
+      const githubRawUrl = 'https://raw.githubusercontent.com/TKSanthosh/byte-by-byte-automation/master/data/latest-suggestion.json';
       const ghResp = await fetch(githubRawUrl, { signal: AbortSignal.timeout(4000) });
       if (ghResp.ok) {
         const ghData = await ghResp.json();

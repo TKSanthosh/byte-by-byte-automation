@@ -110,7 +110,7 @@ class AITextService {
     const options = { apiKey, baseURL: preset.baseURL, timeout: 30000, maxRetries: 1 };
     if (preset.name === 'OpenRouter') {
       options.defaultHeaders = {
-        'HTTP-Referer': 'https://github.com/TKSanthosh/youtube-automation-agent',
+        'HTTP-Referer': 'https://github.com/TKSanthosh/byte-by-byte-automation',
         'X-Title': 'YouTube Automation Agent',
       };
       this.isFreeTierOpenRouter = true;
