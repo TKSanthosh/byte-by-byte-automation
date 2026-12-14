@@ -1,183 +1,157 @@
 {
-  "updated_at": "2026-12-10T05:05:55.517Z",
-  "total_suggestions": 9,
+  "updated_at": "2026-12-14T15:23:31.844Z",
+  "total_suggestions": 8,
   "suggestions": [
     {
-      "id": "sugg_1796879155510_ohmk4d",
-      "topic": "Heartbleed Explained: The Missing Bounds Check That Leaked the Internet",
-      "category": "CS Lore",
+      "id": "sugg_1797261811835_7f9k9k",
+      "topic": "Python GIL Explained: Why Multi-Threading Fails You",
+      "category": "Python",
       "target_length": "short",
-      "rationale": "Anatomy of the OpenSSL vulnerability: how an unchecked 64KB length field leaked TLS private keys across the web.",
-      "search_evidence": "heartbleed openssl vulnerability explained buffer overread",
+      "rationale": "Python developers constantly hit performance walls with CPU-bound multithreading due to the Global Interpreter Lock, driving massive search volume for clear architectural breakdowns.",
+      "search_evidence": "python gil explained",
       "educational_visuals": [
-        "Memory bounds check",
-        "Heartbeat packet topology",
-        "Hex dump inspection"
-      ],
-      "hook_angle": "In 2014, a single missing if statement in OpenSSL leaked the passwords, private keys, and emails of half the internet.",
-      "channel_affinity_score": 85,
-      "trend_score": 99,
-      "priority_score": 99,
-      "status": "pending",
-      "created_at": "2026-12-10T05:05:55.510Z",
-      "used_at": null
-    },
-    {
-      "id": "sugg_1796879155513_t749vl",
-      "topic": "How Hash Tables Resolve Collisions: Separate Chaining vs Open Addressing",
-      "category": "DSA",
-      "target_length": "short",
-      "rationale": "Core DSA interview question with massive developer interest; visual mental model of bucket arrays and linked lists.",
-      "search_evidence": "hash table collision resolution separate chaining vs open addressing",
-      "educational_visuals": [
-        "Trees and graphs",
-        "Data-flow diagrams",
-        "Code execution visualization"
-      ],
-      "hook_angle": "What happens when two different keys hash to the exact same memory bucket?",
-      "channel_affinity_score": 85,
-      "trend_score": 98,
-      "priority_score": 98,
-      "status": "pending",
-      "created_at": "2026-12-10T05:05:55.513Z",
-      "used_at": null
-    },
-    {
-      "id": "sugg_1796879155512_ux34tj",
-      "topic": "Fast Inverse Square Root: The 0x5f3759df Hack That Built 3D Gaming",
-      "category": "CS Lore",
-      "target_length": "short",
-      "rationale": "Inside John Carmack and Quake III's legendary floating-point bit manipulation hack that computed 1/sqrt(x) 4x faster.",
-      "search_evidence": "fast inverse square root quake 0x5f3759df hack explained",
-      "educational_visuals": [
-        "IEEE 754 float bit shifts",
-        "Newton-Raphson tangent line",
-        "Quake vector lighting"
-      ],
-      "hook_angle": "In 1999, Quake 3 shocked the gaming world with lightning-fast 3D graphics using an impossible magic constant.",
-      "channel_affinity_score": 85,
-      "trend_score": 98,
-      "priority_score": 98,
-      "status": "pending",
-      "created_at": "2026-12-10T05:05:55.512Z",
-      "used_at": null
-    },
-    {
-      "id": "sugg_1796879155514_k69imi",
-      "topic": "Brendan Eich Created JavaScript in 10 Days: The Lore & The Bugs",
-      "category": "CS Lore",
-      "target_length": "short",
-      "rationale": "Fireship-style programming lore explaining why JS has quirky behaviors like typeof null === 'object'.",
-      "search_evidence": "brendan eich javascript 10 days history quirks",
-      "educational_visuals": [
-        "Timelines",
-        "Code execution visualization"
-      ],
-      "hook_angle": "In May 1995, one engineer created the language running the entire internet in just 10 days.",
-      "channel_affinity_score": 85,
-      "trend_score": 97,
-      "priority_score": 97,
-      "status": "pending",
-      "created_at": "2026-12-10T05:05:55.514Z",
-      "used_at": null
-    },
-    {
-      "id": "sugg_1796879155513_nfdnb",
-      "topic": "The Therac-25 Tragedy: The Deadliest Race Condition in Software History",
-      "category": "CS Lore",
-      "target_length": "short",
-      "rationale": "Microsecond timing flaw where an unsynchronized 8-bit counter overflowed, dispensing fatal radiation doses.",
-      "search_evidence": "therac 25 race condition bug software engineering ethics",
-      "educational_visuals": [
-        "Thread interleaving race diagram",
-        "Hardware interlock bypass",
-        "Console command state machine"
-      ],
-      "hook_angle": "In 1986, six cancer patients were killed not by hardware failure, but by a software race condition that occurred in less than 8 seconds.",
-      "channel_affinity_score": 85,
-      "trend_score": 97,
-      "priority_score": 97,
-      "status": "pending",
-      "created_at": "2026-12-10T05:05:55.513Z",
-      "used_at": null
-    },
-    {
-      "id": "sugg_1796879155514_pp4g7",
-      "topic": "Why Quicksort Beats Mergesort in Practice: CPU L1/L2 Cache Lines",
-      "category": "DSA",
-      "target_length": "short",
-      "rationale": "Classic Big-O paradox: both are O(N log N), but Quicksort is 3x faster due to hardware cache locality.",
-      "search_evidence": "why quicksort is faster than mergesort cache locality",
-      "educational_visuals": [
-        "Animated system flows",
         "Architecture diagrams",
-        "Comparisons"
+        "State transitions"
       ],
-      "hook_angle": "On paper, Mergesort and Quicksort have the exact same time complexity. So why is Quicksort 3 times faster?",
-      "channel_affinity_score": 85,
-      "trend_score": 96,
+      "hook_angle": "Your multi-threaded Python app is only using ONE CPU core, and it's not your fault—it's the GIL.",
+      "channel_affinity_score": 100,
+      "trend_score": 95,
+      "priority_score": 98,
+      "status": "pending",
+      "created_at": "2026-12-14T15:23:31.835Z",
+      "used_at": null
+    },
+    {
+      "id": "sugg_1797261811837_6bw1vu",
+      "topic": "Docker Multi-Stage Builds: Slash Container Sizes by 90%",
+      "category": "Docker",
+      "target_length": "short",
+      "rationale": "Bloated production images plague engineering teams; multi-stage builds solve security and deployment bottlenecks, creating high utility and retention.",
+      "search_evidence": "docker multi-stage builds",
+      "educational_visuals": [
+        "Data-flow diagrams",
+        "Animated system flows"
+      ],
+      "hook_angle": "Stop shipping 1-gigabyte Docker images to production when you only need a 20-megabyte binary.",
+      "channel_affinity_score": 100,
+      "trend_score": 92,
       "priority_score": 96,
       "status": "pending",
-      "created_at": "2026-12-10T05:05:55.514Z",
+      "created_at": "2026-12-14T15:23:31.837Z",
       "used_at": null
     },
     {
-      "id": "sugg_1796879155515_aemur",
-      "topic": "Memory Management: Stack vs Heap Allocation & Pointer Dereferencing",
+      "id": "sugg_1797261811838_b7s9pa",
+      "topic": "LSM-Trees vs B-Trees: How Databases Store Your Data",
       "category": "System Design",
       "target_length": "short",
-      "rationale": "Fundamental computer science concept explaining stack frames, heap pointers, and memory leaks.",
-      "search_evidence": "stack vs heap memory allocation computer science",
+      "rationale": "Low-level database architecture questions define senior system design interviews, making structural tradeoffs between write-heavy and read-heavy engines irresistible.",
+      "search_evidence": "lsm tree vs b tree",
       "educational_visuals": [
-        "State transitions",
-        "Animated system flows",
-        "Code execution visualization"
+        "Trees and graphs",
+        "Architecture diagrams"
       ],
-      "hook_angle": "Every variable you declare lives in one of two memory realms: the blazing-fast Stack or the dynamic Heap.",
-      "channel_affinity_score": 85,
-      "trend_score": 95,
-      "priority_score": 95,
-      "status": "pending",
-      "created_at": "2026-12-10T05:05:55.515Z",
-      "used_at": null
-    },
-    {
-      "id": "sugg_1796879155514_f57qfp",
-      "topic": "Tony Hoare's Billion Dollar Mistake: Why Null Pointers Exist",
-      "category": "CS Lore",
-      "target_length": "short",
-      "rationale": "The origin story of null references in 1965 ALGOL W and why modern languages like Rust and Swift eliminated them.",
-      "search_evidence": "tony hoare billion dollar mistake null pointer history",
-      "educational_visuals": [
-        "Architecture diagrams",
-        "Code execution visualization"
-      ],
-      "hook_angle": "In 1965, a computer scientist made a single design choice that has cost the software industry over a billion dollars in crashes.",
-      "channel_affinity_score": 85,
-      "trend_score": 95,
-      "priority_score": 95,
-      "status": "pending",
-      "created_at": "2026-12-10T05:05:55.514Z",
-      "used_at": null
-    },
-    {
-      "id": "sugg_1796879155515_gncfka",
-      "topic": "Observer Pattern vs Pub-Sub: The Critical Event-Driven Difference",
-      "category": "Design Patterns",
-      "target_length": "short",
-      "rationale": "ByteByteGo-style architecture comparison: tight coupling vs message broker decoupling.",
-      "search_evidence": "observer pattern vs publish subscribe pattern system design",
-      "educational_visuals": [
-        "Architecture diagrams",
-        "Data-flow diagrams",
-        "Comparisons"
-      ],
-      "hook_angle": "Junior developers think Observer and Pub-Sub are identical. Senior engineers know the event broker changes everything.",
-      "channel_affinity_score": 85,
+      "hook_angle": "Why does Cassandra write data 10x faster than PostgreSQL? The secret lies inside the LSM-Tree.",
+      "channel_affinity_score": 100,
       "trend_score": 94,
-      "priority_score": 94,
+      "priority_score": 95,
       "status": "pending",
-      "created_at": "2026-12-10T05:05:55.515Z",
+      "created_at": "2026-12-14T15:23:31.838Z",
+      "used_at": null
+    },
+    {
+      "id": "sugg_1797261811838_0l3jjo",
+      "topic": "Bloom Filters in Redis: Stop Wasting RAM on Cache Misses",
+      "category": "System Design",
+      "target_length": "short",
+      "rationale": "Large-scale data engineering challenges require probabilistic data structures; developers search for memory-saving architectural patterns constantly.",
+      "search_evidence": "bloom filter redis",
+      "educational_visuals": [
+        "Data-flow diagrams",
+        "Code execution visualization"
+      ],
+      "hook_angle": "How do you check if a user exists among billions of records using only a few kilobytes of RAM?",
+      "channel_affinity_score": 100,
+      "trend_score": 90,
+      "priority_score": 93,
+      "status": "pending",
+      "created_at": "2026-12-14T15:23:31.838Z",
+      "used_at": null
+    },
+    {
+      "id": "sugg_1797261811840_c4zwuc",
+      "topic": "Circuit Breaker Pattern in Microservices Architecture",
+      "category": "System Design",
+      "target_length": "short",
+      "rationale": "Distributed system resilience is a critical production requirement to prevent cascading failures across service boundaries.",
+      "search_evidence": "circuit breaker pattern microservices spring boot",
+      "educational_visuals": [
+        "Animated system flows",
+        "State transitions"
+      ],
+      "hook_angle": "One down service just took down your entire microservices architecture. Here is how a circuit breaker stops the bleeding.",
+      "channel_affinity_score": 100,
+      "trend_score": 91,
+      "priority_score": 92,
+      "status": "pending",
+      "created_at": "2026-12-14T15:23:31.840Z",
+      "used_at": null
+    },
+    {
+      "id": "sugg_1797261811839_bf7zsk",
+      "topic": "Stack vs Heap Memory: Where Does Your Code Live?",
+      "category": "System Design",
+      "target_length": "short",
+      "rationale": "Fundamental memory management dictates application performance and safety; visualizing allocations bridges the gap between high-level code and hardware.",
+      "search_evidence": "stack vs heap memory c++",
+      "educational_visuals": [
+        "Architecture diagrams",
+        "Code execution visualization"
+      ],
+      "hook_angle": "Your program just threw a Stack Overflow. Do you actually know what lives on the stack versus the heap?",
+      "channel_affinity_score": 100,
+      "trend_score": 88,
+      "priority_score": 91,
+      "status": "pending",
+      "created_at": "2026-12-14T15:23:31.839Z",
+      "used_at": null
+    },
+    {
+      "id": "sugg_1797261811841_qc8r6",
+      "topic": "How Hash Tables Work Under the Hood: Collisions Solved",
+      "category": "System Design",
+      "target_length": "short",
+      "rationale": "Core computer science fundamentals remain evergreen search targets, and visualizing hash collisions unlocks true O(1) mastery.",
+      "search_evidence": "how hash tables work",
+      "educational_visuals": [
+        "Data-flow diagrams",
+        "Trees and graphs"
+      ],
+      "hook_angle": "How does a hash table achieve O(1) lookups even when two different keys map to the exact same bucket?",
+      "channel_affinity_score": 100,
+      "trend_score": 89,
+      "priority_score": 90,
+      "status": "pending",
+      "created_at": "2026-12-14T15:23:31.841Z",
+      "used_at": null
+    },
+    {
+      "id": "sugg_1797261811841_jbucfj",
+      "topic": "Strategy Design Pattern in Python: Clean Up Ugly If-Elses",
+      "category": "Python",
+      "target_length": "short",
+      "rationale": "Developers frequently struggle with monolithic conditional logic; the Strategy Pattern offers an elegant, extensible object-oriented solution.",
+      "search_evidence": "strategy pattern python",
+      "educational_visuals": [
+        "Code execution visualization",
+        "Architecture diagrams"
+      ],
+      "hook_angle": "Stop writing 50-line if-else chains. This single design pattern will instantly clean up your Python codebase.",
+      "channel_affinity_score": 100,
+      "trend_score": 87,
+      "priority_score": 89,
+      "status": "pending",
+      "created_at": "2026-12-14T15:23:31.841Z",
       "used_at": null
     }
   ]
