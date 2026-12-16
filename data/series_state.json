@@ -1,6 +1,6 @@
 {
-  "active_series_id": "java_jvm",
-  "current_episode": 5,
+  "active_series_id": "rust_systems",
+  "current_episode": 1,
   "total_episodes": 5,
   "history": [
     {
@@ -97,6 +97,11 @@
       "seriesId": "java_jvm",
       "episode": 5,
       "timestamp": "2026-12-10T05:09:01.203Z"
+    },
+    {
+      "seriesId": "rust_systems",
+      "episode": 1,
+      "timestamp": "2026-12-16T07:10:55.949Z"
     }
   ]
 }

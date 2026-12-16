@@ -1,23 +1,24 @@
 {
-  "updated_at": "2026-12-14T15:37:13.545Z",
+  "updated_at": "2026-12-16T06:59:11.934Z",
   "has_suggestion": true,
   "suggestion": {
-    "id": "sugg_1797262633535_eh110d",
-    "topic": "Python GIL Explained: Why Multi-Threading Lies to You",
-    "category": "Python",
+    "id": "sugg_1797404351929_6plhzs",
+    "topic": "Heartbleed Explained: The Missing Bounds Check That Leaked the Internet",
+    "category": "CS Lore",
     "target_length": "short",
-    "rationale": "Python's Global Interpreter Lock is a legendary bottleneck that mystifies developers moving from compiled languages. Addressing it head-on with a visual memory model drives massive audience retention and long-tail search traffic.",
-    "search_evidence": "python gil explained",
+    "rationale": "Anatomy of the OpenSSL vulnerability: how an unchecked 64KB length field leaked TLS private keys across the web.",
+    "search_evidence": "heartbleed openssl vulnerability explained buffer overread",
     "educational_visuals": [
-      "Animated system flows",
-      "Code execution visualization"
+      "Memory bounds check",
+      "Heartbeat packet topology",
+      "Hex dump inspection"
     ],
-    "hook_angle": "Your multi-threaded Python app is running on a single CPU core, and your 'parallel' workers are just taking turns waiting in line.",
-    "channel_affinity_score": 100,
-    "trend_score": 95,
-    "priority_score": 98,
+    "hook_angle": "In 2014, a single missing if statement in OpenSSL leaked the passwords, private keys, and emails of half the internet.",
+    "channel_affinity_score": 85,
+    "trend_score": 99,
+    "priority_score": 99,
     "status": "pending",
-    "created_at": "2026-12-14T15:37:13.535Z",
+    "created_at": "2026-12-16T06:59:11.929Z",
     "used_at": null
   }
 }
