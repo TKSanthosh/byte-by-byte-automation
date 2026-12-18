@@ -1,11 +1,11 @@
 {
   "iterationNumber": 1,
-  "videoId": "dA7lLJyVMnE",
-  "title": "[RUST SYSTEMS #2] Rust Zero-Cost Abstractions & Monomorphization Explained",
+  "videoId": "B3xYJhoJ_WI",
+  "title": "[RUST SYSTEMS #3] Tokio Async State Machines: Zero-Cost Rust Futures Under the Hood",
   "category": "tech",
   "targetLength": "short",
   "metricsAnalyzed": {
-    "analyzedAt": "2026-12-17T19:16:19.962Z",
+    "analyzedAt": "2026-12-18T19:06:26.644Z",
     "videoDurationSeconds": null,
     "totalScenes": null
   },
@@ -24,5 +24,5 @@
   },
   "qualityScore": 8.2,
   "appliedToNext": false,
-  "id": "enh_1797534979963_oj52xn"
+  "id": "enh_1797620786644_ghmaqo"
 }

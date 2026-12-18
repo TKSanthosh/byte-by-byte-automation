@@ -1,6 +1,6 @@
 {
   "active_series_id": "rust_systems",
-  "current_episode": 3,
+  "current_episode": 4,
   "total_episodes": 5,
   "history": [
     {
@@ -112,6 +112,11 @@
       "seriesId": "rust_systems",
       "episode": 3,
       "timestamp": "2026-12-17T19:16:19.965Z"
+    },
+    {
+      "seriesId": "rust_systems",
+      "episode": 4,
+      "timestamp": "2026-12-18T19:06:26.647Z"
     }
   ]
 }
