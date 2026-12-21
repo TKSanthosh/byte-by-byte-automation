@@ -1,11 +1,11 @@
 {
   "iterationNumber": 1,
-  "videoId": "Waf194xwOB8",
-  "title": "[RUST SYSTEMS #5] Rust Lock-Free MPSC Channels & Atomic Memory Ordering",
+  "videoId": "5GZHYRr6B1o",
+  "title": "[DART & FLUTTER #1] Dart Event Loop: Microtasks vs Event Queue Deep Dive",
   "category": "tech",
   "targetLength": "short",
   "metricsAnalyzed": {
-    "analyzedAt": "2026-12-20T18:44:09.694Z",
+    "analyzedAt": "2026-12-21T22:19:57.475Z",
     "videoDurationSeconds": null,
     "totalScenes": null
   },
@@ -24,5 +24,5 @@
   },
   "qualityScore": 8.2,
   "appliedToNext": false,
-  "id": "enh_1797792249694_jy052u"
+  "id": "enh_1797891597476_0tjdut"
 }
