@@ -1,11 +1,11 @@
 {
   "iterationNumber": 1,
-  "videoId": "bAH17wEdvw4",
-  "title": "[DART & FLUTTER #4] Dart Const Constructors & Object Canonicalization",
+  "videoId": "SKvOpQIwiiQ",
+  "title": "[DART & FLUTTER #5] Flutter Compilation: JIT Debugging vs AOT Production Speed",
   "category": "tech",
   "targetLength": "short",
   "metricsAnalyzed": {
-    "analyzedAt": "2026-12-24T20:13:53.687Z",
+    "analyzedAt": "2026-12-25T19:58:17.282Z",
     "videoDurationSeconds": null,
     "totalScenes": null
   },
@@ -24,5 +24,5 @@
   },
   "qualityScore": 8.2,
   "appliedToNext": false,
-  "id": "enh_1798143233687_3dd8op"
+  "id": "enh_1798228697283_c5wzgm"
 }

@@ -1,6 +1,6 @@
 {
-  "active_series_id": "dart_internals",
-  "current_episode": 5,
+  "active_series_id": "go_internals",
+  "current_episode": 1,
   "total_episodes": 5,
   "history": [
     {
@@ -147,6 +147,11 @@
       "seriesId": "dart_internals",
       "episode": 5,
       "timestamp": "2026-12-24T20:13:53.690Z"
+    },
+    {
+      "seriesId": "go_internals",
+      "episode": 1,
+      "timestamp": "2026-12-25T19:58:17.285Z"
     }
   ]
 }
