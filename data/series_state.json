@@ -1,6 +1,6 @@
 {
   "active_series_id": "go_internals",
-  "current_episode": 1,
+  "current_episode": 2,
   "total_episodes": 5,
   "history": [
     {
@@ -152,6 +152,11 @@
       "seriesId": "go_internals",
       "episode": 1,
       "timestamp": "2026-12-25T19:58:17.285Z"
+    },
+    {
+      "seriesId": "go_internals",
+      "episode": 2,
+      "timestamp": "2026-12-26T19:05:42.337Z"
     }
   ]
 }
