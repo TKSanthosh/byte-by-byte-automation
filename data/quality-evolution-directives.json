@@ -1,11 +1,11 @@
 {
   "iterationNumber": 1,
-  "videoId": "wfPDS5psJAw",
-  "title": "[JAVASCRIPT V8 #1] V8 Event Loop: Call Stack, Microtasks & Macrotasks Explained",
+  "videoId": "W3JefVp_1ec",
+  "title": "[JAVASCRIPT V8 #2] V8 Hidden Classes & Inline Caching: Why Object Shapes Matter",
   "category": "tech",
   "targetLength": "short",
   "metricsAnalyzed": {
-    "analyzedAt": "2026-12-31T21:04:13.600Z",
+    "analyzedAt": "2027-01-01T21:29:40.270Z",
     "videoDurationSeconds": null,
     "totalScenes": null
   },
@@ -24,5 +24,5 @@
   },
   "qualityScore": 8.2,
   "appliedToNext": false,
-  "id": "enh_1798751053601_q6ryhl"
+  "id": "enh_1798838980270_fz8pmn"
 }
